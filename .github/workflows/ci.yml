@@ -137,6 +137,7 @@ jobs:
           BACKEND_API_KEY: ci-bundle-sentinel-api-key-7f3a9c  # gitleaks:allow
           BACKEND_URL: http://backend-sentinel.invalid:8080
           BLOB_READ_WRITE_TOKEN: vercel_blob_rw_ci-bundle-sentinel-5d1e  # gitleaks:allow
+          BACKEND_PROTECTION_BYPASS: ci-bundle-sentinel-bypass-9b2e  # gitleaks:allow
         run: npm run build
 
       # Fails if any of the values above reached .next/static or a prerendered page.
@@ -147,6 +148,7 @@ jobs:
           BACKEND_API_KEY: ci-bundle-sentinel-api-key-7f3a9c  # gitleaks:allow
           BACKEND_URL: http://backend-sentinel.invalid:8080
           BLOB_READ_WRITE_TOKEN: vercel_blob_rw_ci-bundle-sentinel-5d1e  # gitleaks:allow
+          BACKEND_PROTECTION_BYPASS: ci-bundle-sentinel-bypass-9b2e  # gitleaks:allow
         run: npm run test:bundle
 
   docker:

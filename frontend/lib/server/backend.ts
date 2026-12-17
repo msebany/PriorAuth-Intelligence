@@ -1,8 +1,15 @@
 import "server-only"
 
+import { withRelatedProject } from "@vercel/related-projects"
+
 /**
  * The server side of the /api proxy (app/api/[...path]/route.ts). BACKEND_URL and
  * BACKEND_API_KEY are read here only, on the server, per request; the browser never sees them.
+ *
+ * On a Vercel preview deployment the backend is the priorauth-api preview built from the same
+ * branch (Related Projects, frontend/vercel.json), so a PR is tested against its own API.
+ * Previews are behind Vercel Authentication: BACKEND_PROTECTION_BYPASS (Preview only) is the
+ * API project's "Protection Bypass for Automation" secret, sent as x-vercel-protection-bypass.
  */
 
 /** Request headers the browser may pass on. Everything else (cookies, X-API-Key, X-Reviewer,
@@ -23,13 +30,27 @@ const FORWARD_RESPONSE_HEADERS = [
 /** Path segments the proxy never forwards (their own route handlers, or path tricks). */
 const REFUSED_FIRST_SEGMENTS = new Set(["auth", "uploads"])
 
-export type BackendConfig = { url: string; apiKey: string }
+/** The Vercel project name of the backend (Related Projects looks it up by name). */
+export const BACKEND_PROJECT = "priorauth-api"
+
+export type BackendConfig = { url: string; apiKey: string; bypass?: string }
+
+/** The backend base URL: on a preview the matching priorauth-api preview when Vercel provides
+ * one (VERCEL_RELATED_PROJECTS), else BACKEND_URL. Production and local always use BACKEND_URL,
+ * so the production backend is exactly what the project's settings say. */
+function backendUrl(env: NodeJS.ProcessEnv): string {
+  const configured = (env.BACKEND_URL ?? "").trim()
+  if (env.VERCEL_ENV !== "preview") return configured
+  // withRelatedProject reads VERCEL_ENV and VERCEL_RELATED_PROJECTS from process.env itself.
+  return withRelatedProject({ projectName: BACKEND_PROJECT, defaultHost: configured })
+}
 
 export function backendConfig(env: NodeJS.ProcessEnv = process.env): BackendConfig | null {
-  const url = (env.BACKEND_URL ?? "").trim().replace(/\/+$/, "")
+  const url = backendUrl(env).replace(/\/+$/, "")
   const apiKey = (env.BACKEND_API_KEY ?? "").trim()
   if (!url || !apiKey) return null
-  return { url, apiKey }
+  const bypass = (env.BACKEND_PROTECTION_BYPASS ?? "").trim()
+  return bypass ? { url, apiKey, bypass } : { url, apiKey }
 }
 
 export function errorResponse(status: number, code: string, message: string): Response {
@@ -59,6 +80,7 @@ export function upstreamHeaders(
   }
   headers.set("X-API-Key", config.apiKey)
   headers.set("X-Reviewer", reviewer)
+  if (config.bypass) headers.set("x-vercel-protection-bypass", config.bypass)
   return headers
 }
 

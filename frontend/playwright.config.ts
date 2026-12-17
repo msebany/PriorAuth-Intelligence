@@ -1,6 +1,10 @@
 import { defineConfig, devices } from "@playwright/test"
 
 // End-to-end tests (npm run test:e2e). Browsers: npx playwright install chromium.
+// BASE_URL set (e.g. the live production URL for e2e/smoke.spec.ts): test that server and
+// start none; otherwise `npm run start` on localhost:3000 as before.
+const BASE_URL = process.env.BASE_URL?.trim().replace(/\/+$/, "")
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -8,13 +12,15 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: BASE_URL || "http://localhost:3000",
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: "npm run start",
-    url: "http://localhost:3000/login",
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: BASE_URL
+    ? undefined
+    : {
+        command: "npm run start",
+        url: "http://localhost:3000/login",
+        reuseExistingServer: !process.env.CI,
+      },
 })

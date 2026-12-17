@@ -2,8 +2,8 @@
 //
 // Scans everything the browser can download: .next/static/** (JS, CSS, source maps, ...) and
 // the prerendered pages and RSC payloads under .next/server/app. Fails if it finds the value
-// of BACKEND_API_KEY, BLOB_READ_WRITE_TOKEN, AUTH_SECRET or BACKEND_URL (the values the build
-// ran with), or the name BACKEND_API_KEY.
+// of BACKEND_API_KEY, BLOB_READ_WRITE_TOKEN, AUTH_SECRET, BACKEND_URL or
+// BACKEND_PROTECTION_BYPASS (the values the build ran with), or the name BACKEND_API_KEY.
 //
 // Fails too when it could not check anything: no build output, or BACKEND_API_KEY unset or
 // too short to be a meaningful search. CI builds with a throwaway sentinel key for this.
@@ -16,7 +16,13 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const nextDir = join(root, ".next")
 const MIN_LENGTH = 8
 const REQUIRED = "BACKEND_API_KEY"
-const SECRET_VARS = ["BACKEND_API_KEY", "BLOB_READ_WRITE_TOKEN", "AUTH_SECRET", "BACKEND_URL"]
+const SECRET_VARS = [
+  "BACKEND_API_KEY",
+  "BLOB_READ_WRITE_TOKEN",
+  "AUTH_SECRET",
+  "BACKEND_URL",
+  "BACKEND_PROTECTION_BYPASS",
+]
 // Names that must never appear in browser code. BLOB_READ_WRITE_TOKEN is not listed: the
 // @vercel/blob client library mentions it in its own error messages.
 const FORBIDDEN_NAMES = ["BACKEND_API_KEY"]

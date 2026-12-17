@@ -159,6 +159,62 @@ describe("/api proxy", () => {
     expect((await res.json()).error.code).toBe("backend_unreachable")
   })
 
+  describe("on Vercel (P-41)", () => {
+    const RELATED = JSON.stringify([
+      {
+        project: { id: "prj_api", name: "priorauth-api" },
+        production: { alias: "priorauth-api.vercel.app", url: "priorauth-api-abc.vercel.app" },
+        preview: { branch: "priorauth-api-git-feat-x-team.vercel.app" },
+      },
+    ])
+
+    it("a preview calls the priorauth-api preview of the same branch", async () => {
+      vi.stubEnv("VERCEL_ENV", "preview")
+      vi.stubEnv("VERCEL_RELATED_PROJECTS", RELATED)
+      await GET(req("/api/cases"), ctx(["cases"]))
+      expect(fetchMock.mock.calls[0]![0]).toBe(
+        "https://priorauth-api-git-feat-x-team.vercel.app/cases"
+      )
+    })
+
+    it("a preview without a related API preview falls back to BACKEND_URL", async () => {
+      vi.stubEnv("VERCEL_ENV", "preview")
+      vi.stubEnv("VERCEL_RELATED_PROJECTS", "")
+      await GET(req("/api/cases"), ctx(["cases"]))
+      expect(fetchMock.mock.calls[0]![0]).toBe("http://backend.test:8080/cases")
+    })
+
+    it("production always uses BACKEND_URL, never a related project's host", async () => {
+      vi.stubEnv("VERCEL_ENV", "production")
+      vi.stubEnv("VERCEL_RELATED_PROJECTS", RELATED)
+      await GET(req("/api/cases"), ctx(["cases"]))
+      expect(fetchMock.mock.calls[0]![0]).toBe("http://backend.test:8080/cases")
+    })
+
+    it("sends the protection bypass secret only when it is configured", async () => {
+      await GET(req("/api/cases"), ctx(["cases"]))
+      expect(
+        new Headers(fetchMock.mock.calls[0]![1].headers).has("x-vercel-protection-bypass")
+      ).toBe(false)
+
+      vi.stubEnv("BACKEND_PROTECTION_BYPASS", "bypass-secret-123")
+      await GET(req("/api/cases"), ctx(["cases"]))
+      expect(
+        new Headers(fetchMock.mock.calls[1]![1].headers).get("x-vercel-protection-bypass")
+      ).toBe("bypass-secret-123")
+    })
+
+    it("never forwards a bypass header sent by the browser", async () => {
+      await GET(
+        req("/api/cases", { headers: { "x-vercel-protection-bypass": "from-the-browser" } }),
+        ctx(["cases"])
+      )
+      expect(
+        new Headers(fetchMock.mock.calls[0]![1].headers).has("x-vercel-protection-bypass")
+      ).toBe(false)
+    })
+  })
+
   it("answers 503 when BACKEND_URL or the key is missing", async () => {
     vi.stubEnv("BACKEND_API_KEY", "")
     const res = await GET(req("/api/cases"), ctx(["cases"]))

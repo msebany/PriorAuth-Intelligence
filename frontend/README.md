@@ -13,13 +13,14 @@ npm run dev   # http://localhost:3000 (sign in with a DEMO_USERS account)
 Set these in `frontend/.env.local` (git-ignored). All are server-only: never prefix them with
 `NEXT_PUBLIC_`.
 
-| Variable                | Purpose                                                                                                                                                                      |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AUTH_SECRET`           | Auth.js cookie encryption key. Generate with `npx auth secret`.                                                                                                              |
-| `DEMO_USERS`            | Demo reviewers as `username:bcrypt-hash` pairs, comma separated. Hash a password with `node -e "console.log(require('bcryptjs').hashSync(process.argv[1], 12))" 'password'`. |
-| `BACKEND_URL`           | FastAPI backend, e.g. `http://localhost:8080` (used by the `/api` proxy).                                                                                                    |
-| `BACKEND_API_KEY`       | Sent to the backend as `X-API-Key` by the proxy.                                                                                                                             |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob store token; `/api/uploads` uses it to issue short-lived client-upload tokens.                                                                                   |
+| Variable                    | Purpose                                                                                                                                                                                                                                                     |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AUTH_SECRET`               | Auth.js cookie encryption key. Generate with `npx auth secret`.                                                                                                                                                                                             |
+| `DEMO_USERS`                | Demo reviewers as `username:bcrypt-hash` pairs, comma separated. Hash a password with `node -e "console.log(require('bcryptjs').hashSync(process.argv[1], 12))" 'password'`.                                                                                |
+| `BACKEND_URL`               | FastAPI backend, e.g. `http://localhost:8080` (used by the `/api` proxy).                                                                                                                                                                                   |
+| `BACKEND_API_KEY`           | Sent to the backend as `X-API-Key` by the proxy.                                                                                                                                                                                                            |
+| `BLOB_READ_WRITE_TOKEN`     | Vercel Blob store token; `/api/uploads` uses it to issue short-lived client-upload tokens.                                                                                                                                                                  |
+| `BACKEND_PROTECTION_BYPASS` | Vercel Preview only: priorauth-api's Protection Bypass for Automation secret, sent as `x-vercel-protection-bypass`. On a preview the proxy calls the priorauth-api preview of the same branch (Related Projects, `vercel.json`); see docs/deploy/vercel.md. |
 
 ## Scripts
 
