@@ -20,6 +20,7 @@ import { EvidenceViewer } from "@/components/features/EvidenceViewer"
 import { InjectionWarning } from "@/components/features/InjectionWarning"
 import { MissingDocuments } from "@/components/features/MissingDocuments"
 import { PageHeader } from "@/components/features/PageHeader"
+import { ReviewerChat } from "@/components/features/ReviewerChat"
 import { RiskCard } from "@/components/features/RiskCard"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -32,7 +33,8 @@ export const DISCLAIMER =
 
 /**
  * Case review (wireframe 4): criteria, missing documents and return risk from GET /cases/{id},
- * the prompt-injection warning, and the decision (approve, request changes, reject).
+ * the prompt-injection warning, the reviewer chat and the decision (approve, request changes,
+ * reject).
  * Before the criteria are checked it shows the run's progress instead (and starts the run
  * when opened with ?start=1); the run's end refetches the case, which switches to the review.
  */
@@ -140,6 +142,7 @@ function Review({ detail }: { detail: CaseDetail }) {
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <EvidenceViewer caseId={detail.case_id} cite={cite} documents={detail.documents} />
+          <ReviewerChat detail={detail} onCite={setCite} activeCite={cite} />
           <RiskCard risk={readiness.risk} />
         </div>
       </div>

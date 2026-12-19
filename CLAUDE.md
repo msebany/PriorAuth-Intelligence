@@ -25,6 +25,7 @@ decides medical necessity, never submits anything to a payer. All data is synthe
 - One case (CLI): `uv run python -m priorauth.run data/cases/case_001 --as-of 2026-12-01`
 - Review screen: `uv run streamlit run src/priorauth/ui/app.py`
 - Dev-split evaluation: `uv run python -m priorauth.evaluation.e2e_eval --split dev --intake rules --out reports`
+  (also intake_eval, policy_eval, doc_type_eval, reviewer_eval; final report and commands: docs/evaluation.md)
 - API image (Vercel Container Runtime): `docker build -f Dockerfile.vercel -t priorauth-api .`
 - Full stack locally (api + Postgres + frontend): `docker compose -f infra/docker-compose.yml up --build`
 - Deploy to Vercel (two projects, env vars, smoke test, rollback): docs/deploy/vercel.md. Smoke test of

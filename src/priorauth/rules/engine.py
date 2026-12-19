@@ -526,7 +526,12 @@ def assess(facts: list[Fact], documents: list[CaseDocument], as_of: date) -> Rea
 def choose_route(criteria: list[CriterionResult], v: _View) -> Route:
     """Map criterion results to a route, following the policy's outcome table."""
     s = {c.criterion: c.status for c in criteria}
-    if any(s[c] is NM for c in (CriterionId.C1, CriterionId.C3, CriterionId.C4, CriterionId.C6)):
+    decisive = [CriterionId.C1, CriterionId.C3, CriterionId.C6]
+    if s[CriterionId.C5] is not UNK:
+        # A red flag (C5) waives conservative care, so C4 can only close the case once C5
+        # is known; with no readable clinical note the route falls to request_documents.
+        decisive.append(CriterionId.C4)
+    if any(s[c] is NM for c in decisive):
         return Route.NOT_ELIGIBLE
     if UNK in s.values() or s[CriterionId.C2] is NM or s[CriterionId.C7] is NM:
         return Route.REQUEST_DOCUMENTS

@@ -13,6 +13,7 @@ import {
   type CaseDetail,
   type CreateCaseRequest,
   type InjectionFlags,
+  type ReviewerMessage,
 } from "@/lib/api/client"
 import type { operations } from "@/lib/api/schema"
 import { readSse } from "@/lib/api/sse"
@@ -197,6 +198,59 @@ export function useDecision(caseId: string) {
       queryClient.setQueryData(key, detail)
       void queryClient.invalidateQueries({ queryKey: caseKeys.lists() })
       void queryClient.invalidateQueries({ queryKey: caseKeys.packet(caseId) })
+    },
+  })
+}
+
+/** The case with the answer appended, unless it is already the last message (a refetch that
+ * landed while the question was out already has it). */
+function withAnswer(detail: CaseDetail, answer: ReviewerMessage): CaseDetail {
+  const last = detail.reviewer_chat.at(-1)
+  const already = !!last && last.content === answer.content && last.at === answer.at
+  return already ? detail : { ...detail, reviewer_chat: [...detail.reviewer_chat, answer] }
+}
+
+/**
+ * POST /cases/{id}/chat: a reviewer question about a case waiting at the approval gate. The
+ * answer cites a fact [F3] or policy clause [C4.1] in every sentence (agents/reviewer.py) and
+ * changes nothing but the chat log. The question shows in the cached case at once and is taken
+ * back if the request fails (the caller keeps it to retry); the answer is appended on success.
+ * Errors: 409 not_waiting_for_approval or run_in_progress, 429 when asked too often.
+ */
+export function useAskReviewer(caseId: string) {
+  const queryClient = useQueryClient()
+  const key = caseKeys.detail(caseId)
+  return useMutation<ReviewerMessage, ApiError, string, { previous?: CaseDetail }>({
+    mutationFn: async (question) =>
+      unwrap(
+        await api.POST("/cases/{case_id}/chat", {
+          params: { path: { case_id: caseId } },
+          body: { question },
+        })
+      ),
+    onMutate: async (question) => {
+      await queryClient.cancelQueries({ queryKey: key })
+      const previous = queryClient.getQueryData<CaseDetail>(key)
+      if (previous) {
+        const asked: ReviewerMessage = {
+          role: "reviewer",
+          content: question.trim(),
+          citations: [],
+          at: new Date().toISOString(),
+        }
+        queryClient.setQueryData(key, {
+          ...previous,
+          reviewer_chat: [...previous.reviewer_chat, asked],
+        })
+      }
+      return { previous }
+    },
+    onError: (_error, _question, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous)
+    },
+    onSuccess: (answer) => {
+      const current = queryClient.getQueryData<CaseDetail>(key)
+      if (current) queryClient.setQueryData(key, withAnswer(current, answer))
     },
   })
 }

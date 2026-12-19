@@ -257,7 +257,7 @@ def _secrets_of_case_001() -> dict[str, str]:
         if lines:
             secrets[f"line of {path.name}"] = lines[0]
     _, facts = oracle_intake(CASE_001 / "documents")
-    for name in ("member_id", "patient_name", "date_of_birth"):
+    for name in ("member_id", "member_name", "member_dob"):
         value = next((f.value for f in facts if f.name == name), None)
         if value:
             secrets[name] = str(value)

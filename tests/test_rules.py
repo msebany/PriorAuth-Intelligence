@@ -74,6 +74,16 @@ def test_too_little_therapy_is_not_eligible(case):
     assert r.route is Route.NOT_ELIGIBLE
 
 
+def test_too_little_therapy_without_a_clinical_note_requests_documents(case):
+    # No readable note: a red flag (C5) could still waive therapy, so short therapy alone
+    # must not close the case as not eligible. Fail safe: ask for the note.
+    case.drop_doc(DocumentType.CLINICAL_NOTE).set("therapy_end_date", "2026-10-10")
+    r, s = run(case)
+    assert s[C.C5] is S.UNKNOWN
+    assert s[C.C4] is S.NOT_MET
+    assert r.route is Route.REQUEST_DOCUMENTS
+
+
 def test_conflicting_therapy_dates_use_therapy_record(case):
     # The note says therapy started a month later; the therapy record wins (C4.4).
     case.set("therapy_start_date", "2026-10-15", only_file="clinical_note.docx")

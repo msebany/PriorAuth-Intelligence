@@ -5,6 +5,54 @@ A multi-agent system that prepares prior-authorization packets for a lumbar spin
 does not diagnose, decide medical necessity or submit anything to a payer. See
 [docs/proposal.docx](docs/proposal.docx).
 
+## Deliverables
+
+| What | Where |
+|---|---|
+| Proposal | [docs/proposal.docx](docs/proposal.docx) |
+| Evaluation report (targets, baselines, ablations) | [docs/evaluation.md](docs/evaluation.md) |
+| Architecture and status review | [docs/architecture.html](docs/architecture.html), interactive diagram [docs/architecture-interactive.html](docs/architecture-interactive.html) |
+| Slides (10, with speaker notes) | [docs/presentation.pptx](docs/presentation.pptx) |
+| Presentation outline | [docs/presentation-outline.md](docs/presentation-outline.md) |
+| Live demo script (deployed app, 3 min) | [docs/demo-script.md](docs/demo-script.md) |
+| Demo video recording script | [docs/demo-video-script.md](docs/demo-video-script.md) |
+| Backend (Python, LangGraph, FastAPI) | `src/priorauth/`, tests in `tests/` |
+| Reviewer web app (Next.js) | [frontend/](frontend/README.md) |
+| Synthetic cases and payer policy | `data/cases/`, `data/policy/` |
+
+## Try it
+
+After [Setup](#setup), each of these works on its own:
+
+```bash
+# 1. One case end to end in the terminal (rules-only intake, no API key needed)
+uv run python -m priorauth.run data/cases/case_001 --as-of 2026-12-01
+
+# 2. Review screen (Streamlit): approve, reject or ask for changes
+uv run streamlit run src/priorauth/ui/app.py      # -> http://localhost:8501
+
+# 3. Dev-split evaluation, written to reports/
+uv run python -m priorauth.evaluation.e2e_eval --split dev --intake rules --out reports
+
+# 4. API (needs BACKEND_API_KEY and DATABASE_URL; send X-API-Key), docs at http://localhost:8080/docs
+uv sync --extra dev --extra data --extra agents --extra ml --extra server
+uv run uvicorn priorauth.api.main:app --reload --port 8080
+```
+
+The full reviewer web app (upload, live run progress, evidence viewer, reviewer chat, approval
+and packet PDF) runs on top of the API: see [frontend/README.md](frontend/README.md), or start the
+whole stack (API, Postgres and web app) with Docker as described in [Docker](#docker).
+
+Without a Gemini key everything still runs: intake uses rules only, policy search uses BM25, the
+letter uses its template, and the reviewer chat answers from the rules engine.
+
+### Safety rules the code enforces
+
+1. A packet is saved only after a reviewer's "approved" decision at the approval step.
+2. Criterion statuses come from the deterministic rules engine, never from an LLM.
+3. Document text is untrusted data; every LLM value must cite a real line or it is dropped.
+4. No endpoint, button or code path sends anything to a payer.
+
 ## Setup
 
 The project uses Python 3.12 (`.python-version`) and exact dependency versions from
@@ -140,11 +188,16 @@ command, never in a file in the repo.
 | `src/priorauth/agents/` | Coordinator, Readiness & Risk, Packet & QA (LangGraph) | #4 |
 | `src/priorauth/api/`, `ui/` | FastAPI service, Streamlit review screen | #4 |
 | `src/priorauth/evaluation/` | Metrics, baselines, ablations | #1 |
+| `src/priorauth/service/`, `storage/` | Run control shared by CLI, UI and API; documents, packets and run records | — |
+| `frontend/` | Next.js reviewer web app (see [frontend/README.md](frontend/README.md)) | — |
+| `reports/` | Evaluation outputs (JSON), summarised in [docs/evaluation.md](docs/evaluation.md) | — |
 
 Changes to `schemas.py` or the policy's clause IDs affect every area, so agree on them
 as a team first.
 
 ## Evaluation cases
+
+Results against the proposal targets, baselines and ablations: [docs/evaluation.md](docs/evaluation.md).
 
 `data/cases/` holds 40 cases: `case_001` is hand-written; `case_002`..`case_040` are
 generated label first by `priorauth.generator` (15 complete, 10 red-flag, 10 missing
@@ -212,9 +265,9 @@ texts, so a read-only filesystem (Vercel) never needs to embed them. Lookup orde
 then the runtime cache `<cache_dir>/policy_embeddings.json`, then a fresh embed request; if
 none works, BM25 alone. After changing the policy text or `PRIORAUTH_GEMINI_EMBED_MODEL`,
 rebuild and commit the file (needs a key; only the public policy text is sent):
-`python -m priorauth.policy.build_index`. A test fails until you do. Recall@3:
-`python -c "from priorauth.policy.search import policy_recall_at_3 as r; print(r(False), r(True))"`
-(0.762 BM25, 0.810 hybrid).
+`python -m priorauth.policy.build_index`. A test fails until you do. Recall@3 into
+`reports/policy_recall.json`: `python -m priorauth.evaluation.policy_eval` (0.762 BM25, 0.810
+hybrid). Final results of every metric, dev and test: [docs/evaluation.md](docs/evaluation.md).
 
 ## Data and licenses
 

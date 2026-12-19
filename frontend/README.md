@@ -143,6 +143,26 @@ A reload never loses the run (`useCaseRun` in `hooks/use-cases.ts` reads `GET /c
 
 Locally, closing the stream stops the run part way, so a reload usually takes the first path.
 
+## Reviewer chat
+
+On the review screen, **Ask about this case** (`components/features/ReviewerChat.tsx`, under the
+evidence viewer) sends questions to `POST /cases/{id}/chat` (`useAskReviewer` in
+`hooks/use-cases.ts`). Each answer sentence ends with fact markers `[F3]` and clause markers
+`[C4.1]` (parsed in `lib/chat-citations.ts`). Here is how they show:
+
+- `F<n>` is the case's n-th fact. It becomes a button that opens that line in the evidence viewer.
+- A clause shows as `§C4.1`.
+- A **Sources** row under the answer lists the uploaded file names.
+
+Message text is rendered as plain text only. The question shows at once and is taken back if the
+request fails. The error then says why (429 too many questions, 409 case busy or no longer
+waiting) and offers **Retry**.
+
+With no conversation yet, the panel offers three starter questions (route, missing, one
+criterion). The rule engine can answer these without a Gemini key. Asking changes nothing but the
+chat log. After a decision, the conversation stays visible read-only, and you can't ask new
+questions.
+
 ## Packet
 
 `/cases/{id}/packet` (wireframe 5, `components/features/PacketPreview.tsx`): the approved letter

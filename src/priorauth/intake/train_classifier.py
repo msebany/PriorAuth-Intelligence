@@ -21,7 +21,8 @@ from priorauth.schemas import DocumentType, GoldCase
 EVAL_SEED = 2026
 
 
-def corpus(seed: int, work: Path) -> tuple[list[str], list[DocumentType]]:
+def render_seed(seed: int, work: Path) -> Path:
+    """The folder of generator cases for seed (with scans), rendered once into work."""
     from priorauth.generator.build import build_all
 
     if seed == EVAL_SEED:
@@ -30,6 +31,11 @@ def corpus(seed: int, work: Path) -> tuple[list[str], list[DocumentType]]:
     if not (out / "BUILD_INFO.json").exists():
         print(f"seed {seed}: rendering cases into {out} ...", flush=True)
         build_all(seed, out, force=True, scan=True)
+    return out
+
+
+def corpus(seed: int, work: Path) -> tuple[list[str], list[DocumentType]]:
+    out = render_seed(seed, work)
     texts, labels = [], []
     for case_dir in sorted(out.glob("case_*")):
         gold = GoldCase.model_validate_json((case_dir / "gold.json").read_text("utf-8"))

@@ -6,8 +6,8 @@
     "fact_accuracy": 0.9614,
     "citation_accuracy": 0.994,
     "doc_type_accuracy": 1.0,
-    "route_agreement": 0.7333,
-    "criterion_agreement": 0.9619,
+    "route_agreement": 0.8,
+    "criterion_agreement": 0.9714,
     "by_fact": {
       "clinical_note_date": {
         "n": 15,
@@ -76,7 +76,7 @@
       },
       "ordering_provider_npi": {
         "n": 14,
-        "accuracy": 0.7857,
+        "accuracy": 0.8571,
         "citation": 1.0
       },
       "plan_name": {
@@ -91,7 +91,7 @@
       },
       "planned_service_date": {
         "n": 14,
-        "accuracy": 0.9286,
+        "accuracy": 0.8571,
         "citation": 1.0
       },
       "prior_lumbar_mri_date": {
@@ -178,14 +178,6 @@
     "extra_facts": 0,
     "wrong": [
       {
-        "case": "case_002",
-        "fact": "ordering_provider_npi",
-        "file": "referral_order.pdf",
-        "kind": "scan",
-        "expected": "2122838016",
-        "got": null
-      },
-      {
         "case": "case_005",
         "fact": "member_id",
         "file": "referral_order.pdf",
@@ -208,6 +200,14 @@
         "kind": "scan",
         "expected": "CRHP Select HMO",
         "got": "Select HMO"
+      },
+      {
+        "case": "case_005",
+        "fact": "planned_service_date",
+        "file": "referral_order.pdf",
+        "kind": "scan",
+        "expected": "2026-11-25",
+        "got": null
       },
       {
         "case": "case_005",
@@ -329,7 +329,7 @@
         "file": "referral_order.pdf",
         "kind": "scan",
         "expected": "Amy Reeves, DO",
-        "got": "By Reeves, DO"
+        "got": null
       },
       {
         "case": "case_037",
@@ -341,11 +341,6 @@
       }
     ],
     "routes": [
-      {
-        "case": "case_002",
-        "expected": "expedited",
-        "got": "request_documents"
-      },
       {
         "case": "case_019",
         "expected": "expedited",
@@ -363,13 +358,13 @@
       }
     ],
     "tokens": {
-      "input": 6718,
-      "output": 644,
-      "llm_calls": 12,
-      "llm_facts": 7,
+      "input": 6207,
+      "output": 398,
+      "llm_calls": 11,
+      "llm_facts": 5,
       "llm_dropped": 6
     },
-    "seconds": 115.5
+    "seconds": 27.4
   },
   "cases": [
     {
@@ -791,7 +786,9 @@
         "llm_dropped": 0,
         "input_tokens": 0,
         "output_tokens": 0,
-        "seconds": 4.358690900029615
+        "seconds": 0.9907439000089653,
+        "npi_retries": 0,
+        "npi_fixed": 0
       }
     },
     {
@@ -951,9 +948,9 @@
           "name": "ordering_provider_npi",
           "file": "referral_order.pdf",
           "expected": "2122838016",
-          "got": null,
-          "value_ok": false,
-          "cite_ok": false,
+          "got": "2122838016",
+          "value_ok": true,
+          "cite_ok": true,
           "kind": "scan",
           "doc_type": "referral_order"
         },
@@ -1198,10 +1195,10 @@
         "therapy_record.pdf": true
       },
       "route_expected": "expedited",
-      "route_got": "request_documents",
+      "route_got": "expedited",
       "criteria_ok": {
         "C1": true,
-        "C2": false,
+        "C2": true,
         "C3": true,
         "C4": true,
         "C5": true,
@@ -1212,12 +1209,14 @@
       "stats": {
         "files": 4,
         "ocr_files": 3,
-        "llm_calls": 1,
+        "llm_calls": 0,
         "llm_facts": 0,
-        "llm_dropped": 1,
-        "input_tokens": 511,
-        "output_tokens": 44,
-        "seconds": 4.332711399998516
+        "llm_dropped": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "seconds": 0.08193829999072477,
+        "npi_retries": 1,
+        "npi_fixed": 1
       }
     },
     {
@@ -1407,9 +1406,9 @@
           "name": "planned_service_date",
           "file": "referral_order.pdf",
           "expected": "2026-11-25",
-          "got": "2026-11-25",
-          "value_ok": true,
-          "cite_ok": true,
+          "got": null,
+          "value_ok": false,
+          "cite_ok": false,
           "kind": "scan",
           "doc_type": "referral_order"
         },
@@ -1639,11 +1638,13 @@
         "files": 4,
         "ocr_files": 4,
         "llm_calls": 2,
-        "llm_facts": 1,
+        "llm_facts": 0,
         "llm_dropped": 1,
         "input_tokens": 1116,
-        "output_tokens": 93,
-        "seconds": 52.47240809997311
+        "output_tokens": 40,
+        "seconds": 6.068403099983698,
+        "npi_retries": 0,
+        "npi_fixed": 0
       }
     },
     {
@@ -1984,7 +1985,9 @@
         "llm_dropped": 0,
         "input_tokens": 593,
         "output_tokens": 4,
-        "seconds": 2.9963429999770597
+        "seconds": 2.262523500015959,
+        "npi_retries": 0,
+        "npi_fixed": 0
       }
     },
     {
@@ -2342,8 +2345,10 @@
         "llm_facts": 1,
         "llm_dropped": 1,
         "input_tokens": 1130,
-        "output_tokens": 78,
-        "seconds": 9.401664800010622
+        "output_tokens": 86,
+        "seconds": 6.349197800009279,
+        "npi_retries": 0,
+        "npi_fixed": 0
       }
     },
     {
@@ -2765,7 +2770,9 @@
         "llm_dropped": 0,
         "input_tokens": 0,
         "output_tokens": 0,
-        "seconds": 0.5665456000133418
+        "seconds": 0.11573959997622296,
+        "npi_retries": 0,
+        "npi_fixed": 0
       }
     },
     {
@@ -3186,8 +3193,10 @@
         "llm_facts": 1,
         "llm_dropped": 0,
         "input_tokens": 519,
-        "output_tokens": 29,
-        "seconds": 4.171443200029898
+        "output_tokens": 37,
+        "seconds": 1.5631149999971967,
+        "npi_retries": 0,
+        "npi_fixed": 0
       }
     },
     {
@@ -3528,7 +3537,9 @@
         "llm_dropped": 0,
         "input_tokens": 506,
         "output_tokens": 4,
-        "seconds": 3.223263500025496
+        "seconds": 2.174905799998669,
+        "npi_retries": 0,
+        "npi_fixed": 0
       }
     },
     {
@@ -3830,10 +3841,12 @@
         "ocr_files": 2,
         "llm_calls": 2,
         "llm_facts": 1,
-        "llm_dropped": 0,
+        "llm_dropped": 1,
         "input_tokens": 1095,
-        "output_tokens": 66,
-        "seconds": 16.19299269997282
+        "output_tokens": 69,
+        "seconds": 3.4374970000062604,
+        "npi_retries": 1,
+        "npi_fixed": 0
       }
     },
     {
@@ -4255,7 +4268,9 @@
         "llm_dropped": 0,
         "input_tokens": 0,
         "output_tokens": 0,
-        "seconds": 0.4550582999945618
+        "seconds": 0.10852959999465384,
+        "npi_retries": 0,
+        "npi_fixed": 0
       }
     },
     {
@@ -4681,7 +4696,9 @@
         "llm_dropped": 0,
         "input_tokens": 0,
         "output_tokens": 0,
-        "seconds": 0.5957353999838233
+        "seconds": 0.10275249998085201,
+        "npi_retries": 0,
+        "npi_fixed": 0
       }
     },
     {
@@ -4988,7 +5005,9 @@
         "llm_dropped": 0,
         "input_tokens": 0,
         "output_tokens": 0,
-        "seconds": 0.34093760000541806
+        "seconds": 0.08521099999779835,
+        "npi_retries": 0,
+        "npi_fixed": 0
       }
     },
     {
@@ -5339,7 +5358,9 @@
         "llm_dropped": 0,
         "input_tokens": 0,
         "output_tokens": 0,
-        "seconds": 0.2949089999892749
+        "seconds": 0.061707899993052706,
+        "npi_retries": 0,
+        "npi_fixed": 0
       }
     },
     {
@@ -5760,8 +5781,10 @@
         "llm_facts": 1,
         "llm_dropped": 3,
         "input_tokens": 699,
-        "output_tokens": 214,
-        "seconds": 9.97206499997992
+        "output_tokens": 123,
+        "seconds": 2.3217716999934055,
+        "npi_retries": 0,
+        "npi_fixed": 0
       }
     },
     {
@@ -5911,7 +5934,7 @@
           "name": "ordering_provider_name",
           "file": "referral_order.pdf",
           "expected": "Amy Reeves, DO",
-          "got": "By Reeves, DO",
+          "got": null,
           "value_ok": false,
           "cite_ok": false,
           "kind": "scan",
@@ -6179,11 +6202,13 @@
         "files": 4,
         "ocr_files": 2,
         "llm_calls": 1,
-        "llm_facts": 2,
+        "llm_facts": 1,
         "llm_dropped": 0,
         "input_tokens": 549,
-        "output_tokens": 112,
-        "seconds": 6.150625700014643
+        "output_tokens": 35,
+        "seconds": 1.7026033000147436,
+        "npi_retries": 1,
+        "npi_fixed": 0
       }
     }
   ]

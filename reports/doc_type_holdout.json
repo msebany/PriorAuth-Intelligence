@@ -1,0 +1,36 @@
+{
+  "summary": {
+    "seed": 3,
+    "documents": 140,
+    "correct": 140,
+    "accuracy": 1.0,
+    "model": "doc_type.joblib"
+  },
+  "by_type": {
+    "clinical_note": {
+      "n": 39,
+      "accuracy": 1.0
+    },
+    "eligibility_record": {
+      "n": 2,
+      "accuracy": 1.0
+    },
+    "insurance_card": {
+      "n": 35,
+      "accuracy": 1.0
+    },
+    "prior_imaging_report": {
+      "n": 2,
+      "accuracy": 1.0
+    },
+    "referral_order": {
+      "n": 37,
+      "accuracy": 1.0
+    },
+    "therapy_record": {
+      "n": 25,
+      "accuracy": 1.0
+    }
+  },
+  "errors": []
+}

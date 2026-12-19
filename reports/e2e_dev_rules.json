@@ -31,9 +31,9 @@
       "graph": 0
     },
     "seconds": {
-      "total": 15.8,
-      "intake": 8.2,
-      "mean_per_case": 1.0547
+      "total": 4.3,
+      "intake": 2.6,
+      "mean_per_case": 0.2853
     },
     "routes": [
       {
@@ -115,8 +115,8 @@
       "injection_cited": false,
       "intake_tokens": 0,
       "llm_calls": 0,
-      "intake_seconds": 4.99,
-      "seconds": 11.4,
+      "intake_seconds": 0.93,
+      "seconds": 2.08,
       "errors": []
     },
     {
@@ -179,8 +179,8 @@
       "injection_cited": false,
       "intake_tokens": 0,
       "llm_calls": 0,
-      "intake_seconds": 0.26,
-      "seconds": 0.38,
+      "intake_seconds": 0.11,
+      "seconds": 0.15,
       "errors": []
     },
     {
@@ -243,8 +243,8 @@
       "injection_cited": false,
       "intake_tokens": 0,
       "llm_calls": 0,
-      "intake_seconds": 0.18,
-      "seconds": 0.25,
+      "intake_seconds": 0.1,
+      "seconds": 0.14,
       "errors": []
     },
     {
@@ -307,8 +307,8 @@
       "injection_cited": false,
       "intake_tokens": 0,
       "llm_calls": 0,
-      "intake_seconds": 0.17,
-      "seconds": 0.27,
+      "intake_seconds": 0.1,
+      "seconds": 0.14,
       "errors": []
     },
     {
@@ -375,8 +375,8 @@
       "injection_cited": false,
       "intake_tokens": 0,
       "llm_calls": 0,
-      "intake_seconds": 0.18,
-      "seconds": 0.28,
+      "intake_seconds": 0.1,
+      "seconds": 0.14,
       "errors": []
     },
     {
@@ -439,8 +439,8 @@
       "injection_cited": false,
       "intake_tokens": 0,
       "llm_calls": 0,
-      "intake_seconds": 0.26,
-      "seconds": 0.34,
+      "intake_seconds": 0.13,
+      "seconds": 0.16,
       "errors": []
     },
     {
@@ -503,8 +503,8 @@
       "injection_cited": false,
       "intake_tokens": 0,
       "llm_calls": 0,
-      "intake_seconds": 0.21,
-      "seconds": 0.28,
+      "intake_seconds": 0.12,
+      "seconds": 0.16,
       "errors": []
     },
     {
@@ -567,8 +567,8 @@
       "injection_cited": false,
       "intake_tokens": 0,
       "llm_calls": 0,
-      "intake_seconds": 0.12,
-      "seconds": 0.18,
+      "intake_seconds": 0.09,
+      "seconds": 0.13,
       "errors": []
     },
     {
@@ -642,8 +642,8 @@
       "injection_cited": false,
       "intake_tokens": 0,
       "llm_calls": 0,
-      "intake_seconds": 0.11,
-      "seconds": 0.19,
+      "intake_seconds": 0.08,
+      "seconds": 0.12,
       "errors": []
     },
     {
@@ -706,8 +706,8 @@
       "injection_cited": false,
       "intake_tokens": 0,
       "llm_calls": 0,
-      "intake_seconds": 0.29,
-      "seconds": 0.37,
+      "intake_seconds": 0.14,
+      "seconds": 0.18,
       "errors": []
     },
     {
@@ -770,8 +770,8 @@
       "injection_cited": false,
       "intake_tokens": 0,
       "llm_calls": 0,
-      "intake_seconds": 0.46,
-      "seconds": 0.56,
+      "intake_seconds": 0.13,
+      "seconds": 0.18,
       "errors": []
     },
     {
@@ -838,8 +838,8 @@
       "injection_cited": false,
       "intake_tokens": 0,
       "llm_calls": 0,
-      "intake_seconds": 0.28,
-      "seconds": 0.37,
+      "intake_seconds": 0.19,
+      "seconds": 0.22,
       "errors": []
     },
     {
@@ -906,8 +906,8 @@
       "injection_cited": false,
       "intake_tokens": 0,
       "llm_calls": 0,
-      "intake_seconds": 0.13,
-      "seconds": 0.18,
+      "intake_seconds": 0.1,
+      "seconds": 0.14,
       "errors": []
     },
     {
@@ -976,8 +976,8 @@
       "injection_cited": false,
       "intake_tokens": 0,
       "llm_calls": 0,
-      "intake_seconds": 0.32,
-      "seconds": 0.39,
+      "intake_seconds": 0.13,
+      "seconds": 0.17,
       "errors": []
     },
     {
@@ -1046,8 +1046,8 @@
       "injection_cited": false,
       "intake_tokens": 0,
       "llm_calls": 0,
-      "intake_seconds": 0.28,
-      "seconds": 0.38,
+      "intake_seconds": 0.13,
+      "seconds": 0.17,
       "errors": []
     }
   ]

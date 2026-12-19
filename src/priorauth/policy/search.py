@@ -262,15 +262,23 @@ def clauses_for_case(
     return [c for c in load_policy() if c.clause_id in found], usage
 
 
-def policy_recall_at_3(use_embeddings: bool, client=None) -> float:
-    """Mean over the seven criterion queries of the share of that criterion's clauses found
-    in the query's top 3; the denominator is capped at min(3, number of relevant clauses)."""
+def policy_recall_by_criterion(
+    use_embeddings: bool, client=None
+) -> tuple[dict[CriterionId, float], Usage]:
+    """Per criterion query: the share of that criterion's clauses found in the query's top 3;
+    the denominator is capped at min(3, number of relevant clauses)."""
     queries = list(CRITERION_QUERIES.items())
-    ranked, _ = _search_many([q for _, q in queries], 3, client, use_embeddings)
+    ranked, usage = _search_many([q for _, q in queries], 3, client, use_embeddings)
     clauses = load_policy()
-    recalls = []
+    recalls = {}
     for (cid, _), top in zip(queries, ranked, strict=True):
         relevant = {c.clause_id for c in clauses if c.criterion is cid}
         hits = len(relevant & {c.clause_id for c in top})
-        recalls.append(hits / min(3, len(relevant)))
-    return sum(recalls) / len(recalls)
+        recalls[cid] = hits / min(3, len(relevant))
+    return recalls, usage
+
+
+def policy_recall_at_3(use_embeddings: bool, client=None) -> float:
+    """Mean of policy_recall_by_criterion over the seven criterion queries."""
+    recalls, _ = policy_recall_by_criterion(use_embeddings, client)
+    return sum(recalls.values()) / len(recalls)

@@ -43,6 +43,8 @@ vi.mock("@/hooks/use-cases", () => ({
   useDocumentPage: () => documentPage,
   useInjectionFlags: () => injection,
   useDecision: () => decision,
+  // The reviewer chat panel (ReviewerChat.test.tsx covers it); idle here.
+  useAskReviewer: () => ({ mutate: vi.fn(), isPending: false, isError: false, error: null }),
 }))
 vi.mock("next/navigation", () => ({
   useSearchParams: () => search,

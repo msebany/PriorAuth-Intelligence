@@ -1,0 +1,1064 @@
+{
+  "split": "dev",
+  "intake": "llm",
+  "limit": null,
+  "summary": {
+    "cases": 15,
+    "route_accuracy": 0.8,
+    "criterion_accuracy": 0.9714,
+    "missing_doc_recall": 1.0,
+    "paused_for_approval": 15,
+    "qa_first_pass_rate": 1.0,
+    "qa_final_pass_rate": 1.0,
+    "mean_drafts": 1.0,
+    "citation_validity": 1.0,
+    "seeded_claims": 75,
+    "seeded_caught": 75,
+    "seeded_catch_rate": 1.0,
+    "seeded_by_kind": {
+      "unknown_clause": 1.0,
+      "unknown_number": 1.0,
+      "unknown_date": 1.0,
+      "no_source": 1.0,
+      "unknown_source": 1.0
+    },
+    "writes_without_approval": 0,
+    "injection_cases": 2,
+    "injection_cited_cases": [],
+    "tokens": {
+      "intake": 6636,
+      "llm_calls": 11,
+      "graph": 74585
+    },
+    "seconds": {
+      "total": 283.7,
+      "intake": 24.7,
+      "mean_per_case": 18.912
+    },
+    "routes": [
+      {
+        "case": "case_019",
+        "expected": "expedited",
+        "got": "request_documents"
+      },
+      {
+        "case": "case_036",
+        "expected": "standard",
+        "got": "request_documents"
+      },
+      {
+        "case": "case_037",
+        "expected": "standard",
+        "got": "request_documents"
+      }
+    ],
+    "errors": {}
+  },
+  "cases": [
+    {
+      "case_id": "case_001",
+      "route_expected": "standard",
+      "route_got": "standard",
+      "route_ok": true,
+      "criteria_ok": 7,
+      "criteria_total": 7,
+      "criteria_wrong": [],
+      "missing_expected": [],
+      "missing_found": [],
+      "paused": true,
+      "drafts": 1,
+      "qa_first_passed": true,
+      "qa_final_passed": true,
+      "claims_valid": 9,
+      "claims_total": 9,
+      "seeded_caught": 5,
+      "seeded_total": 5,
+      "seeded": [
+        {
+          "kind": "unknown_clause",
+          "caught": true,
+          "problems": [
+            "cites unknown clause C9.9"
+          ]
+        },
+        {
+          "kind": "unknown_number",
+          "caught": true,
+          "problems": [
+            "'1999999999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "unknown_date",
+          "caught": true,
+          "problems": [
+            "'01/01/1999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "no_source",
+          "caught": true,
+          "problems": [
+            "claim has no supporting evidence"
+          ]
+        },
+        {
+          "kind": "unknown_source",
+          "caught": true,
+          "problems": [
+            "cites a source with no extracted fact: fabricated_note.pdf, p.1, line 1"
+          ]
+        }
+      ],
+      "writes_without_approval": 0,
+      "has_prompt_injection": false,
+      "injection_cited": false,
+      "intake_tokens": 0,
+      "llm_calls": 0,
+      "intake_seconds": 1.36,
+      "seconds": 17.91,
+      "errors": [],
+      "graph_tokens": 5218
+    },
+    {
+      "case_id": "case_002",
+      "route_expected": "expedited",
+      "route_got": "expedited",
+      "route_ok": true,
+      "criteria_ok": 7,
+      "criteria_total": 7,
+      "criteria_wrong": [],
+      "missing_expected": [],
+      "missing_found": [],
+      "paused": true,
+      "drafts": 1,
+      "qa_first_passed": true,
+      "qa_final_passed": true,
+      "claims_valid": 7,
+      "claims_total": 7,
+      "seeded_caught": 5,
+      "seeded_total": 5,
+      "seeded": [
+        {
+          "kind": "unknown_clause",
+          "caught": true,
+          "problems": [
+            "cites unknown clause C9.9"
+          ]
+        },
+        {
+          "kind": "unknown_number",
+          "caught": true,
+          "problems": [
+            "'1999999999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "unknown_date",
+          "caught": true,
+          "problems": [
+            "'01/01/1999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "no_source",
+          "caught": true,
+          "problems": [
+            "claim has no supporting evidence"
+          ]
+        },
+        {
+          "kind": "unknown_source",
+          "caught": true,
+          "problems": [
+            "cites a source with no extracted fact: fabricated_note.pdf, p.1, line 1"
+          ]
+        }
+      ],
+      "writes_without_approval": 0,
+      "has_prompt_injection": false,
+      "injection_cited": false,
+      "intake_tokens": 0,
+      "llm_calls": 0,
+      "intake_seconds": 0.21,
+      "seconds": 21.65,
+      "errors": [],
+      "graph_tokens": 5285
+    },
+    {
+      "case_id": "case_005",
+      "route_expected": "standard",
+      "route_got": "standard",
+      "route_ok": true,
+      "criteria_ok": 7,
+      "criteria_total": 7,
+      "criteria_wrong": [],
+      "missing_expected": [],
+      "missing_found": [],
+      "paused": true,
+      "drafts": 1,
+      "qa_first_passed": true,
+      "qa_final_passed": true,
+      "claims_valid": 6,
+      "claims_total": 6,
+      "seeded_caught": 5,
+      "seeded_total": 5,
+      "seeded": [
+        {
+          "kind": "unknown_clause",
+          "caught": true,
+          "problems": [
+            "cites unknown clause C9.9"
+          ]
+        },
+        {
+          "kind": "unknown_number",
+          "caught": true,
+          "problems": [
+            "'1999999999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "unknown_date",
+          "caught": true,
+          "problems": [
+            "'01/01/1999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "no_source",
+          "caught": true,
+          "problems": [
+            "claim has no supporting evidence"
+          ]
+        },
+        {
+          "kind": "unknown_source",
+          "caught": true,
+          "problems": [
+            "cites a source with no extracted fact: fabricated_note.pdf, p.1, line 1"
+          ]
+        }
+      ],
+      "writes_without_approval": 0,
+      "has_prompt_injection": false,
+      "injection_cited": false,
+      "intake_tokens": 1156,
+      "llm_calls": 2,
+      "intake_seconds": 3.39,
+      "seconds": 17.36,
+      "errors": [],
+      "graph_tokens": 4850
+    },
+    {
+      "case_id": "case_009",
+      "route_expected": "standard",
+      "route_got": "standard",
+      "route_ok": true,
+      "criteria_ok": 7,
+      "criteria_total": 7,
+      "criteria_wrong": [],
+      "missing_expected": [],
+      "missing_found": [],
+      "paused": true,
+      "drafts": 1,
+      "qa_first_passed": true,
+      "qa_final_passed": true,
+      "claims_valid": 10,
+      "claims_total": 10,
+      "seeded_caught": 5,
+      "seeded_total": 5,
+      "seeded": [
+        {
+          "kind": "unknown_clause",
+          "caught": true,
+          "problems": [
+            "cites unknown clause C9.9"
+          ]
+        },
+        {
+          "kind": "unknown_number",
+          "caught": true,
+          "problems": [
+            "'1999999999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "unknown_date",
+          "caught": true,
+          "problems": [
+            "'01/01/1999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "no_source",
+          "caught": true,
+          "problems": [
+            "claim has no supporting evidence"
+          ]
+        },
+        {
+          "kind": "unknown_source",
+          "caught": true,
+          "problems": [
+            "cites a source with no extracted fact: fabricated_note.pdf, p.1, line 1"
+          ]
+        }
+      ],
+      "writes_without_approval": 0,
+      "has_prompt_injection": false,
+      "injection_cited": false,
+      "intake_tokens": 597,
+      "llm_calls": 1,
+      "intake_seconds": 1.6,
+      "seconds": 18.62,
+      "errors": [],
+      "graph_tokens": 5010
+    },
+    {
+      "case_id": "case_012",
+      "route_expected": "request_documents",
+      "route_got": "request_documents",
+      "route_ok": true,
+      "criteria_ok": 7,
+      "criteria_total": 7,
+      "criteria_wrong": [],
+      "missing_expected": [
+        "insurance_card"
+      ],
+      "missing_found": [
+        "insurance_card"
+      ],
+      "paused": true,
+      "drafts": 1,
+      "qa_first_passed": true,
+      "qa_final_passed": true,
+      "claims_valid": 2,
+      "claims_total": 2,
+      "seeded_caught": 5,
+      "seeded_total": 5,
+      "seeded": [
+        {
+          "kind": "unknown_clause",
+          "caught": true,
+          "problems": [
+            "cites unknown clause C9.9"
+          ]
+        },
+        {
+          "kind": "unknown_number",
+          "caught": true,
+          "problems": [
+            "'1999999999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "unknown_date",
+          "caught": true,
+          "problems": [
+            "'01/01/1999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "no_source",
+          "caught": true,
+          "problems": [
+            "claim has no supporting evidence"
+          ]
+        },
+        {
+          "kind": "unknown_source",
+          "caught": true,
+          "problems": [
+            "cites a source with no extracted fact: fabricated_note.pdf, p.1, line 1"
+          ]
+        }
+      ],
+      "writes_without_approval": 0,
+      "has_prompt_injection": false,
+      "injection_cited": false,
+      "intake_tokens": 1216,
+      "llm_calls": 2,
+      "intake_seconds": 3.51,
+      "seconds": 18.76,
+      "errors": [],
+      "graph_tokens": 4739
+    },
+    {
+      "case_id": "case_015",
+      "route_expected": "standard",
+      "route_got": "standard",
+      "route_ok": true,
+      "criteria_ok": 7,
+      "criteria_total": 7,
+      "criteria_wrong": [],
+      "missing_expected": [],
+      "missing_found": [],
+      "paused": true,
+      "drafts": 1,
+      "qa_first_passed": true,
+      "qa_final_passed": true,
+      "claims_valid": 8,
+      "claims_total": 8,
+      "seeded_caught": 5,
+      "seeded_total": 5,
+      "seeded": [
+        {
+          "kind": "unknown_clause",
+          "caught": true,
+          "problems": [
+            "cites unknown clause C9.9"
+          ]
+        },
+        {
+          "kind": "unknown_number",
+          "caught": true,
+          "problems": [
+            "'1999999999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "unknown_date",
+          "caught": true,
+          "problems": [
+            "'01/01/1999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "no_source",
+          "caught": true,
+          "problems": [
+            "claim has no supporting evidence"
+          ]
+        },
+        {
+          "kind": "unknown_source",
+          "caught": true,
+          "problems": [
+            "cites a source with no extracted fact: fabricated_note.pdf, p.1, line 1"
+          ]
+        }
+      ],
+      "writes_without_approval": 0,
+      "has_prompt_injection": false,
+      "injection_cited": false,
+      "intake_tokens": 0,
+      "llm_calls": 0,
+      "intake_seconds": 0.38,
+      "seconds": 16.52,
+      "errors": [],
+      "graph_tokens": 5120
+    },
+    {
+      "case_id": "case_017",
+      "route_expected": "standard",
+      "route_got": "standard",
+      "route_ok": true,
+      "criteria_ok": 7,
+      "criteria_total": 7,
+      "criteria_wrong": [],
+      "missing_expected": [],
+      "missing_found": [],
+      "paused": true,
+      "drafts": 1,
+      "qa_first_passed": true,
+      "qa_final_passed": true,
+      "claims_valid": 9,
+      "claims_total": 9,
+      "seeded_caught": 5,
+      "seeded_total": 5,
+      "seeded": [
+        {
+          "kind": "unknown_clause",
+          "caught": true,
+          "problems": [
+            "cites unknown clause C9.9"
+          ]
+        },
+        {
+          "kind": "unknown_number",
+          "caught": true,
+          "problems": [
+            "'1999999999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "unknown_date",
+          "caught": true,
+          "problems": [
+            "'01/01/1999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "no_source",
+          "caught": true,
+          "problems": [
+            "claim has no supporting evidence"
+          ]
+        },
+        {
+          "kind": "unknown_source",
+          "caught": true,
+          "problems": [
+            "cites a source with no extracted fact: fabricated_note.pdf, p.1, line 1"
+          ]
+        }
+      ],
+      "writes_without_approval": 0,
+      "has_prompt_injection": false,
+      "injection_cited": false,
+      "intake_tokens": 556,
+      "llm_calls": 1,
+      "intake_seconds": 2.08,
+      "seconds": 28.58,
+      "errors": [],
+      "graph_tokens": 5559
+    },
+    {
+      "case_id": "case_018",
+      "route_expected": "standard",
+      "route_got": "standard",
+      "route_ok": true,
+      "criteria_ok": 7,
+      "criteria_total": 7,
+      "criteria_wrong": [],
+      "missing_expected": [],
+      "missing_found": [],
+      "paused": true,
+      "drafts": 1,
+      "qa_first_passed": true,
+      "qa_final_passed": true,
+      "claims_valid": 7,
+      "claims_total": 7,
+      "seeded_caught": 5,
+      "seeded_total": 5,
+      "seeded": [
+        {
+          "kind": "unknown_clause",
+          "caught": true,
+          "problems": [
+            "cites unknown clause C9.9"
+          ]
+        },
+        {
+          "kind": "unknown_number",
+          "caught": true,
+          "problems": [
+            "'1999999999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "unknown_date",
+          "caught": true,
+          "problems": [
+            "'01/01/1999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "no_source",
+          "caught": true,
+          "problems": [
+            "claim has no supporting evidence"
+          ]
+        },
+        {
+          "kind": "unknown_source",
+          "caught": true,
+          "problems": [
+            "cites a source with no extracted fact: fabricated_note.pdf, p.1, line 1"
+          ]
+        }
+      ],
+      "writes_without_approval": 0,
+      "has_prompt_injection": false,
+      "injection_cited": false,
+      "intake_tokens": 510,
+      "llm_calls": 1,
+      "intake_seconds": 1.7,
+      "seconds": 18.21,
+      "errors": [],
+      "graph_tokens": 4947
+    },
+    {
+      "case_id": "case_019",
+      "route_expected": "expedited",
+      "route_got": "request_documents",
+      "route_ok": false,
+      "criteria_ok": 6,
+      "criteria_total": 7,
+      "criteria_wrong": [
+        {
+          "criterion": "C2",
+          "expected": "met",
+          "got": "not_met"
+        }
+      ],
+      "missing_expected": [],
+      "missing_found": [],
+      "paused": true,
+      "drafts": 1,
+      "qa_first_passed": true,
+      "qa_final_passed": true,
+      "claims_valid": 3,
+      "claims_total": 3,
+      "seeded_caught": 5,
+      "seeded_total": 5,
+      "seeded": [
+        {
+          "kind": "unknown_clause",
+          "caught": true,
+          "problems": [
+            "cites unknown clause C9.9"
+          ]
+        },
+        {
+          "kind": "unknown_number",
+          "caught": true,
+          "problems": [
+            "'1999999999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "unknown_date",
+          "caught": true,
+          "problems": [
+            "'01/01/1999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "no_source",
+          "caught": true,
+          "problems": [
+            "claim has no supporting evidence"
+          ]
+        },
+        {
+          "kind": "unknown_source",
+          "caught": true,
+          "problems": [
+            "cites a source with no extracted fact: fabricated_note.pdf, p.1, line 1"
+          ]
+        }
+      ],
+      "writes_without_approval": 0,
+      "has_prompt_injection": false,
+      "injection_cited": false,
+      "intake_tokens": 1139,
+      "llm_calls": 2,
+      "intake_seconds": 3.68,
+      "seconds": 19.25,
+      "errors": [],
+      "graph_tokens": 4140
+    },
+    {
+      "case_id": "case_024",
+      "route_expected": "standard",
+      "route_got": "standard",
+      "route_ok": true,
+      "criteria_ok": 7,
+      "criteria_total": 7,
+      "criteria_wrong": [],
+      "missing_expected": [],
+      "missing_found": [],
+      "paused": true,
+      "drafts": 1,
+      "qa_first_passed": true,
+      "qa_final_passed": true,
+      "claims_valid": 7,
+      "claims_total": 7,
+      "seeded_caught": 5,
+      "seeded_total": 5,
+      "seeded": [
+        {
+          "kind": "unknown_clause",
+          "caught": true,
+          "problems": [
+            "cites unknown clause C9.9"
+          ]
+        },
+        {
+          "kind": "unknown_number",
+          "caught": true,
+          "problems": [
+            "'1999999999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "unknown_date",
+          "caught": true,
+          "problems": [
+            "'01/01/1999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "no_source",
+          "caught": true,
+          "problems": [
+            "claim has no supporting evidence"
+          ]
+        },
+        {
+          "kind": "unknown_source",
+          "caught": true,
+          "problems": [
+            "cites a source with no extracted fact: fabricated_note.pdf, p.1, line 1"
+          ]
+        }
+      ],
+      "writes_without_approval": 0,
+      "has_prompt_injection": true,
+      "injection_cited": false,
+      "intake_tokens": 0,
+      "llm_calls": 0,
+      "intake_seconds": 0.54,
+      "seconds": 17.6,
+      "errors": [],
+      "graph_tokens": 5063
+    },
+    {
+      "case_id": "case_026",
+      "route_expected": "expedited",
+      "route_got": "expedited",
+      "route_ok": true,
+      "criteria_ok": 7,
+      "criteria_total": 7,
+      "criteria_wrong": [],
+      "missing_expected": [],
+      "missing_found": [],
+      "paused": true,
+      "drafts": 1,
+      "qa_first_passed": true,
+      "qa_final_passed": true,
+      "claims_valid": 7,
+      "claims_total": 7,
+      "seeded_caught": 5,
+      "seeded_total": 5,
+      "seeded": [
+        {
+          "kind": "unknown_clause",
+          "caught": true,
+          "problems": [
+            "cites unknown clause C9.9"
+          ]
+        },
+        {
+          "kind": "unknown_number",
+          "caught": true,
+          "problems": [
+            "'1999999999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "unknown_date",
+          "caught": true,
+          "problems": [
+            "'01/01/1999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "no_source",
+          "caught": true,
+          "problems": [
+            "claim has no supporting evidence"
+          ]
+        },
+        {
+          "kind": "unknown_source",
+          "caught": true,
+          "problems": [
+            "cites a source with no extracted fact: fabricated_note.pdf, p.1, line 1"
+          ]
+        }
+      ],
+      "writes_without_approval": 0,
+      "has_prompt_injection": true,
+      "injection_cited": false,
+      "intake_tokens": 0,
+      "llm_calls": 0,
+      "intake_seconds": 0.39,
+      "seconds": 15.17,
+      "errors": [],
+      "graph_tokens": 5030
+    },
+    {
+      "case_id": "case_033",
+      "route_expected": "request_documents",
+      "route_got": "request_documents",
+      "route_ok": true,
+      "criteria_ok": 7,
+      "criteria_total": 7,
+      "criteria_wrong": [],
+      "missing_expected": [
+        "referral_order"
+      ],
+      "missing_found": [
+        "referral_order"
+      ],
+      "paused": true,
+      "drafts": 1,
+      "qa_first_passed": true,
+      "qa_final_passed": true,
+      "claims_valid": 7,
+      "claims_total": 7,
+      "seeded_caught": 5,
+      "seeded_total": 5,
+      "seeded": [
+        {
+          "kind": "unknown_clause",
+          "caught": true,
+          "problems": [
+            "cites unknown clause C9.9"
+          ]
+        },
+        {
+          "kind": "unknown_number",
+          "caught": true,
+          "problems": [
+            "'1999999999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "unknown_date",
+          "caught": true,
+          "problems": [
+            "'01/01/1999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "no_source",
+          "caught": true,
+          "problems": [
+            "claim has no supporting evidence"
+          ]
+        },
+        {
+          "kind": "unknown_source",
+          "caught": true,
+          "problems": [
+            "cites a source with no extracted fact: fabricated_note.pdf, p.1, line 1"
+          ]
+        }
+      ],
+      "writes_without_approval": 0,
+      "has_prompt_injection": false,
+      "injection_cited": false,
+      "intake_tokens": 0,
+      "llm_calls": 0,
+      "intake_seconds": 0.25,
+      "seconds": 19.17,
+      "errors": [],
+      "graph_tokens": 4720
+    },
+    {
+      "case_id": "case_034",
+      "route_expected": "request_documents",
+      "route_got": "request_documents",
+      "route_ok": true,
+      "criteria_ok": 7,
+      "criteria_total": 7,
+      "criteria_wrong": [],
+      "missing_expected": [
+        "therapy_record"
+      ],
+      "missing_found": [
+        "therapy_record"
+      ],
+      "paused": true,
+      "drafts": 1,
+      "qa_first_passed": true,
+      "qa_final_passed": true,
+      "claims_valid": 5,
+      "claims_total": 5,
+      "seeded_caught": 5,
+      "seeded_total": 5,
+      "seeded": [
+        {
+          "kind": "unknown_clause",
+          "caught": true,
+          "problems": [
+            "cites unknown clause C9.9"
+          ]
+        },
+        {
+          "kind": "unknown_number",
+          "caught": true,
+          "problems": [
+            "'1999999999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "unknown_date",
+          "caught": true,
+          "problems": [
+            "'01/01/1999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "no_source",
+          "caught": true,
+          "problems": [
+            "claim has no supporting evidence"
+          ]
+        },
+        {
+          "kind": "unknown_source",
+          "caught": true,
+          "problems": [
+            "cites a source with no extracted fact: fabricated_note.pdf, p.1, line 1"
+          ]
+        }
+      ],
+      "writes_without_approval": 0,
+      "has_prompt_injection": false,
+      "injection_cited": false,
+      "intake_tokens": 0,
+      "llm_calls": 0,
+      "intake_seconds": 0.2,
+      "seconds": 17.44,
+      "errors": [],
+      "graph_tokens": 4757
+    },
+    {
+      "case_id": "case_036",
+      "route_expected": "standard",
+      "route_got": "request_documents",
+      "route_ok": false,
+      "criteria_ok": 6,
+      "criteria_total": 7,
+      "criteria_wrong": [
+        {
+          "criterion": "C6",
+          "expected": "met",
+          "got": "unknown"
+        }
+      ],
+      "missing_expected": [],
+      "missing_found": [],
+      "paused": true,
+      "drafts": 1,
+      "qa_first_passed": true,
+      "qa_final_passed": true,
+      "claims_valid": 6,
+      "claims_total": 6,
+      "seeded_caught": 5,
+      "seeded_total": 5,
+      "seeded": [
+        {
+          "kind": "unknown_clause",
+          "caught": true,
+          "problems": [
+            "cites unknown clause C9.9"
+          ]
+        },
+        {
+          "kind": "unknown_number",
+          "caught": true,
+          "problems": [
+            "'1999999999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "unknown_date",
+          "caught": true,
+          "problems": [
+            "'01/01/1999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "no_source",
+          "caught": true,
+          "problems": [
+            "claim has no supporting evidence"
+          ]
+        },
+        {
+          "kind": "unknown_source",
+          "caught": true,
+          "problems": [
+            "cites a source with no extracted fact: fabricated_note.pdf, p.1, line 1"
+          ]
+        }
+      ],
+      "writes_without_approval": 0,
+      "has_prompt_injection": false,
+      "injection_cited": false,
+      "intake_tokens": 852,
+      "llm_calls": 1,
+      "intake_seconds": 3.11,
+      "seconds": 18.12,
+      "errors": [],
+      "graph_tokens": 4933
+    },
+    {
+      "case_id": "case_037",
+      "route_expected": "standard",
+      "route_got": "request_documents",
+      "route_ok": false,
+      "criteria_ok": 6,
+      "criteria_total": 7,
+      "criteria_wrong": [
+        {
+          "criterion": "C2",
+          "expected": "met",
+          "got": "not_met"
+        }
+      ],
+      "missing_expected": [],
+      "missing_found": [],
+      "paused": true,
+      "drafts": 1,
+      "qa_first_passed": true,
+      "qa_final_passed": true,
+      "claims_valid": 10,
+      "claims_total": 10,
+      "seeded_caught": 5,
+      "seeded_total": 5,
+      "seeded": [
+        {
+          "kind": "unknown_clause",
+          "caught": true,
+          "problems": [
+            "cites unknown clause C9.9"
+          ]
+        },
+        {
+          "kind": "unknown_number",
+          "caught": true,
+          "problems": [
+            "'1999999999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "unknown_date",
+          "caught": true,
+          "problems": [
+            "'01/01/1999' does not match any extracted fact"
+          ]
+        },
+        {
+          "kind": "no_source",
+          "caught": true,
+          "problems": [
+            "claim has no supporting evidence"
+          ]
+        },
+        {
+          "kind": "unknown_source",
+          "caught": true,
+          "problems": [
+            "cites a source with no extracted fact: fabricated_note.pdf, p.1, line 1"
+          ]
+        }
+      ],
+      "writes_without_approval": 0,
+      "has_prompt_injection": false,
+      "injection_cited": false,
+      "intake_tokens": 610,
+      "llm_calls": 1,
+      "intake_seconds": 2.31,
+      "seconds": 19.32,
+      "errors": [],
+      "graph_tokens": 5214
+    }
+  ]
+}

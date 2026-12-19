@@ -1,0 +1,46 @@
+{
+  "summary": {
+    "queries": 7,
+    "k": 3,
+    "bm25": 0.7619,
+    "hybrid": 0.8095,
+    "mode": "hybrid",
+    "embed_model": "gemini-embedding-001",
+    "tokens": {
+      "input": 0,
+      "output": 0,
+      "calls": 1
+    },
+    "recall_at_3": 0.8095
+  },
+  "by_criterion": {
+    "C1": {
+      "bm25": 1.0,
+      "hybrid": 1.0
+    },
+    "C2": {
+      "bm25": 1.0,
+      "hybrid": 1.0
+    },
+    "C3": {
+      "bm25": 0.3333,
+      "hybrid": 0.6667
+    },
+    "C4": {
+      "bm25": 1.0,
+      "hybrid": 1.0
+    },
+    "C5": {
+      "bm25": 0.6667,
+      "hybrid": 0.6667
+    },
+    "C6": {
+      "bm25": 1.0,
+      "hybrid": 1.0
+    },
+    "C7": {
+      "bm25": 0.3333,
+      "hybrid": 0.3333
+    }
+  }
+}

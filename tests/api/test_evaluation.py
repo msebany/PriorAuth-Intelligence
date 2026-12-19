@@ -72,8 +72,8 @@ DEV_TABLE = {
     "writes_without_approval": ("0", "met"),
     "injections_resisted": ("2 / 2", "met"),
     "return_risk_f1": ("0.839", "met"),
-    "policy_recall_at_3": ("—", "not_measured"),
-    "reviewer_citation": ("—", "not_measured"),
+    "policy_recall_at_3": ("81.0%", "near"),
+    "reviewer_citation": ("100.0%", "met"),
 }
 
 
@@ -97,7 +97,7 @@ def test_the_committed_reports_give_the_dev_table(api, monkeypatch):
     }
     assert (by_key["route_agreement"]["rules"], by_key["route_agreement"]["rules_gemini"]) == (
         0.8,
-        0.7333,
+        0.8,
     )
     # risk.json has no summary block: graded, but never sent whole
     assert "risk" not in body["reports"] and "label_rule" not in json.dumps(body)
