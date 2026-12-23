@@ -29,8 +29,12 @@ TanStack Query + openapi-fetch + React Hook Form + Zod + lucide-react. Use the f
 - The browser calls only /api/ route handlers. Secrets and BACKEND_URL are server-only.
   Never use NEXT_PUBLIC_ for secrets.
 - Data fetching: hooks in hooks/use-cases.ts (TanStack Query; errors are ApiError). The /api
-  proxy (app/api/[...path]) adds X-API-Key and X-Reviewer from the session; never send them from
-  the browser. Server-only code lives in lib/server/ (`import "server-only"`).
+  proxy (app/api/[...path]) adds X-API-Key, X-Reviewer, X-User-Id, X-Session-Version and
+  X-Client-IP from the session and request; never send them from the browser, and it refuses
+  `internal/*`. Server-only code lives in lib/server/ (`import "server-only"`).
+- Roles: hiding a control (useCan, lib/auth/roles.ts) is convenience only; FastAPI, proxy.ts
+  (/admin/*) and /api/uploads refuse the action themselves. Never show or log passwords, tokens
+  or invite/reset links other than the one-time link dialog.
 - `npm run test:bundle` (CI, after build) fails if a server secret reaches browser files.
 - Server components by default; "use client" only when needed (state, effects, events).
 - Cache Components: anything reading the session, cookies or search params renders inside a

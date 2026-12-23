@@ -12,7 +12,10 @@ decides medical necessity, never submits anything to a payer. All data is synthe
 - src/priorauth/config.py  Settings (pydantic-settings): env, DATABASE_URL, cache_dir, models, ...
 - src/priorauth/storage/  documents + approved packets (local folders or Vercel Blob,
   PRIORAUTH_STORAGE=auto|local|blob) and run metadata in SQL (db.py, DATABASE_URL)
-- frontend/  Next.js 16 + TypeScript + Tailwind v4 + shadcn/ui app (Auth.js demo login, app shell) — see frontend/CLAUDE.md
+- frontend/  Next.js 16 + TypeScript + Tailwind v4 + shadcn/ui app (Auth.js sign-in via the backend, app shell) — see frontend/CLAUDE.md
+- Accounts: users, roles (admin/reviewer/viewer), invites, resets and audit_events live in the backend
+  (src/priorauth/accounts/, storage/accounts.py, api/permissions.py). Runbook: docs/runbooks/accounts.md;
+  user guide: docs/user-guide.md
 - data/cases/  40 synthetic cases (15 dev / 25 test). NEVER read gold.json in product code.
 - data/policy/  CRHP-RAD-014 clauses C1.1–C7.3
 - reports/  evaluation outputs (JSON)
@@ -55,6 +58,11 @@ decides medical necessity, never submits anything to a payer. All data is synthe
 
 ## Rules
 - Never read, print or edit .env files. Never put secrets in code, logs, traces or NEXT_PUBLIC_ vars.
+- Identity: only the Next.js proxy sets X-User-Id, X-Session-Version, X-Reviewer and X-Client-IP; FastAPI
+  loads the role from the database (never from a header). Every route except /health and the server-to-server
+  /internal/* routes needs a `require("<permission>")` dependency (route inventory test in
+  tests/api/test_permissions.py). Never log, trace or audit
+  passwords, password hashes, invite/reset tokens or links.
 - Shared contracts: do not change src/priorauth/schemas.py, api/models.py or generated
   frontend/lib/api/schema.d.ts (generated: regenerate, never hand-edit) unless the task says so.
 - Tests must stay offline (PRIORAUTH_OFFLINE=1, LANGSMITH_TRACING=false). Never delete or weaken a test.

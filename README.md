@@ -90,6 +90,20 @@ the backend's next start). The command line needs `DATABASE_URL` and writes an a
 every change (actor `system:cli`). It never prints a password or hash; the one-time link it
 prints is a secret, so send it only to that person.
 
+| Role | May do |
+|---|---|
+| `admin` | Everything a reviewer can do, plus manage users and read the audit log (at least one active admin always exists) |
+| `reviewer` | Create cases, run preparation, chat, approve / reject / request changes, download packets |
+| `viewer` | Read cases, packets and the evaluation; cannot create, run, chat, give feedback or decide |
+
+FastAPI checks the permission on every route (`src/priorauth/api/permissions.py`); the role
+comes from the database, never from a header. People are invited by an admin (no open sign-up).
+
+- Using the app (sign in, forgot password, My account, the admin pages):
+  [docs/user-guide.md](docs/user-guide.md)
+- Looking after accounts (invite, unlock, reset, delete, break-glass, key rotation):
+  [docs/runbooks/accounts.md](docs/runbooks/accounts.md)
+
 ```bash
 # Once: copy the demo logins into the users table (active reviewers, same passwords).
 # Set DEMO_USERS in this shell (the command does not read frontend/.env.local); safe to rerun.
