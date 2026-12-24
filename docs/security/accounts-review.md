@@ -32,7 +32,7 @@ source in `frontend/`, and the end-to-end specs against a real backend are in
 | 15 | `console` email mode refused outside `local` | Done | `tests/email/test_email_senders.py::test_console_refused_outside_local`, `::test_console_is_the_local_default_and_refused_when_forced_elsewhere`, `::test_off_is_the_default_outside_local` |
 | 16 | DEMO_USERS removed from every Vercel environment | Open (ACC-17) | A deployment step. `frontend/lib/server/authorize.test.ts` "never checks DEMO_USERS" shows backend mode ignores it in the meantime. |
 | 17 | The Streamlit screen is not deployed anywhere | Open (ACC-17 to confirm on Vercel) | In the repo: `Dockerfile.vercel` installs only the `server` extra (Streamlit lives in the `ui` extra) and starts only uvicorn; there is no `vercel.json` and no workflow that deploys Streamlit. The Vercel project list must be confirmed during ACC-17. |
-| 18 | pip-audit and npm audit clean for the new packages (argon2-cffi, bcrypt) | Done for the new packages; one other npm finding is open (F2) | `pip-audit` on the locked requirements reports no known vulnerabilities (argon2-cffi 25.1.0, bcrypt 5.1.0). `npm audit` reports nothing for bcryptjs 3.0.3; see F2. |
+| 18 | pip-audit and npm audit clean for the new packages (argon2-cffi, bcrypt) | Done (F2 fixed on 23 Dec 2026) | `pip-audit` on the locked requirements reports no known vulnerabilities (argon2-cffi 25.1.0, bcrypt 5.1.0). `npm audit` reports nothing for bcryptjs 3.0.3, and 0 vulnerabilities since F2 was fixed. |
 
 ## Other checks from the task
 
@@ -63,7 +63,7 @@ generated case, user and document ids. The old test "encodes each segment, so a 
 path parts" expected `a/b` to be encoded and forwarded. It now checks `?` and `#` encoding, and
 the `/` cases moved to the refusal list.
 
-### F2: zod advisory through `@vercel/blob` (Low, open)
+### F2: zod advisory through `@vercel/blob` (Low, fixed 23 Dec 2026)
 
 `npm audit` reports 4 "high" entries, all from one advisory: GHSA-mrhx-c7xc-m3w5 (zod < 4.6.6 can
 exhaust memory on oversized constrained collections). The path is `@vercel/blob 2.9.0 →
@@ -73,7 +73,10 @@ config loading, not to validate request bodies, and it is not part of the accoun
 - **Rating:** Low here, because untrusted input does not reach it.
 - **Suggested fix** (`npm audit fix --force` would downgrade `@vercel/blob` to 2.4.0): an `overrides`
   entry `"@vercel/cli-config": { "zod": "^4.6.6" }`, or a newer `@vercel/blob` once one is released.
-  This is left for a separate dependency PR.
+- **Fixed** (branch `chore/npm-audit`): `frontend/package.json` `overrides` gives
+  `@vercel/cli-config` the app's own zod (`"zod": "$zod"`, 4.6.7, same major), so there is one
+  copy. `npm audit`: 0 vulnerabilities; Vitest, lint, typecheck, build and test:bundle pass.
+  Remove the override once `@vercel/cli-config` itself needs zod >= 4.6.6.
 
 ### Candidates examined and rejected by `/security-review`
 
@@ -113,5 +116,5 @@ All commands were run in the worktree on top of `f7279a2`, with `PRIORAUTH_OFFLI
 | `npm test` | 57 files, 502 tests passed |
 | `npm run build && npm run test:bundle` (sentinel secrets) | build OK; no server secrets in 125 browser-visible files |
 | `uv export --frozen --all-extras --no-hashes --no-emit-project` then `uvx pip-audit -r req.txt --disable-pip --no-deps` | No known vulnerabilities found |
-| `npm audit` | 4 high, all GHSA-mrhx-c7xc-m3w5 through `@vercel/blob` (F2) |
+| `npm audit` | 4 high, all GHSA-mrhx-c7xc-m3w5 through `@vercel/blob` (F2; 0 after the fix) |
 | `/security-review` on `git diff 817a2b6..HEAD` | F1 (fixed); no other finding at confidence 8/10 or higher |
