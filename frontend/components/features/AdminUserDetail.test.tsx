@@ -102,8 +102,19 @@ describe("AdminUserDetail", () => {
     })
     renderAsAdmin(<AdminUserDetail userId="u-reviewer1" />)
     expect(await screen.findByText(/reviewer1 \(account closed\)/)).toBeInTheDocument()
+    expect(screen.getByText("Removed")).toBeInTheDocument() // delete emptied the email
     expect(screen.queryByRole("heading", { name: "Actions" })).not.toBeInTheDocument()
     await waitFor(() => expect(screen.getByText("Nothing recorded yet.")).toBeInTheDocument())
+  })
+
+  it("says None, not Removed, for an account that never had an email (imported)", async () => {
+    routeFetch(fetchMock, {
+      "GET /admin/users/u-reviewer1": () => json(adminUser({ email: null })),
+      "GET /admin/audit": noActivity,
+    })
+    renderAsAdmin(<AdminUserDetail userId="u-reviewer1" />)
+    expect(await screen.findByText("None")).toBeInTheDocument()
+    expect(screen.queryByText("Removed")).not.toBeInTheDocument()
   })
 
   it("says when the user does not exist", async () => {

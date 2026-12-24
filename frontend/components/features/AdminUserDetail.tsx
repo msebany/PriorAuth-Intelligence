@@ -231,7 +231,8 @@ function Profile({ user }: { user: AdminUser }) {
   const creator = useAdminUser(user.created_by).data?.username
   const rows: [string, string][] = [
     ["Username", user.username],
-    ["Email", user.email ?? "Removed"],
+    // Delete empties the email; an imported account never had one.
+    ["Email", user.email ?? (user.status === "deleted" ? "Removed" : "None")],
     ["Created", `${formatDate(user.created_at) ?? "Unknown"}${creator ? ` by ${creator}` : ""}`],
     ["Last sign-in", formatDateTime(user.last_login_at) ?? "Never"],
     ["Password changed", formatDate(user.password_changed_at) ?? "Never"],
