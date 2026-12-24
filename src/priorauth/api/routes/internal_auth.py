@@ -23,6 +23,14 @@ POST /internal/auth/login. Rules that keep it safe:
 
 POST /internal/auth/session: Auth.js re-checks a session every 5 minutes (decision D8).
 
+Signed-in sessions (ACC-19, guide ch. 10): a successful login inserts a user_sessions row in
+the same transaction and returns its id (session_id, the token's sid claim); rows last seen
+more than SESSION_RETENTION_DAYS ago are deleted then. The browser's address and user agent
+come from X-Client-IP and X-Client-User-Agent (set by the Next.js server; the request's own
+User-Agent is Node's). The re-check refuses a sid that is unknown, another user's, revoked,
+or from before a session_version bump, and records last_seen_at. A token from before ACC-19
+has no sid: it is checked by session version alone until it expires (12 h at most).
+
 POST /internal/auth/invite/check and /invite/accept (ACC-11, guide ch. 6): the /invite page
 reads the token from the link's fragment and sends it here in a body, never in a URL.
 - One answer (400 invalid_token) for a token that is unknown, used, expired, of another
@@ -77,11 +85,16 @@ from priorauth.storage.accounts import (
     add_token,
     audit_events,
     auth_tokens,
+    create_session,
+    delete_sessions_before,
     delete_tokens,
     find_token_by_hash,
+    get_session,
     get_user,
     get_user_by_email,
     get_user_by_username,
+    session_is_open,
+    touch_session,
     users,
     utcnow,
 )
@@ -108,11 +121,13 @@ class LoginResponse(BaseModel):
     display_name: str
     role: str
     session_version: int
+    session_id: str = Field(description="The new user_sessions row (the token's sid)")
 
 
 class SessionRequest(BaseModel):
     user_id: str = Field(min_length=1, max_length=32)
     session_version: int = Field(ge=1)
+    session_id: str | None = Field(default=None, max_length=64)
 
 
 class SessionResponse(BaseModel):
@@ -151,6 +166,17 @@ WEAK_PASSWORD: dict[Reason, str] = {
     "common": "This password is too common. Choose a less predictable one.",
     "breached": "This password appears in known data breaches. Choose another one.",
 }
+
+
+CLIENT_USER_AGENT_HEADER = "X-Client-User-Agent"  # the browser's, sent by the Next.js server
+SESSION_RETENTION_DAYS = 30
+
+
+def _client_info(request: Request) -> tuple[str | None, str | None]:
+    """The browser's address and user agent, as the Next.js server reports them."""
+    ip = (request.headers.get("X-Client-IP") or "").strip() or None
+    agent = (request.headers.get(CLIENT_USER_AGENT_HEADER) or "").strip() or None
+    return ip, agent
 
 
 def _now() -> datetime:
@@ -228,8 +254,9 @@ def wrong_password(
 def _succeeded(
     db: Database, user: dict, password: str, needs_rehash: bool, now: datetime, request: Request
 ) -> dict | None:
-    """Record the sign-in, or None when the account changed since it was read (disabled,
-    locked by a parallel attempt, or a new password): then it is a failure like any other."""
+    """Record the sign-in and open a session row, or None when the account changed since it
+    was read (disabled, locked by a parallel attempt, or a new password): then it is a failure
+    like any other. The returned row carries the new session's id as "session_id"."""
     new_hash = hash_password(password) if needs_rehash else None  # slow: outside the transaction
     values: dict[str, Any] = dict(
         failed_attempts=0, locked_until=None, last_login_at=now, updated_at=now
@@ -261,8 +288,18 @@ def _succeeded(
             request,
         )
         fresh = get_user(conn, user["id"])
-    assert fresh is not None
-    return fresh
+        assert fresh is not None
+        ip, agent = _client_info(request)
+        delete_sessions_before(conn, now - timedelta(days=SESSION_RETENTION_DAYS))
+        session_id = create_session(
+            conn,
+            user_id=fresh["id"],
+            session_version=fresh["session_version"],
+            ip=ip,
+            user_agent=agent,
+            now=now,
+        )
+    return {**fresh, "session_id": session_id}
 
 
 def _login(
@@ -311,6 +348,7 @@ async def login(
         display_name=user["display_name"],
         role=user["role"],
         session_version=user["session_version"],
+        session_id=user["session_id"],
     )
 
 
@@ -322,14 +360,19 @@ async def login(
 )
 def check_session(request: Request, body: SessionRequest) -> SessionResponse:
     db = _db(request)
-    with db.engine.connect() as conn:
+    with db.engine.begin() as conn:
         user = get_user(conn, body.user_id)
-    if (
-        user is None
-        or user["status"] != "active"
-        or user["session_version"] != body.session_version
-    ):
-        raise _session_ended()  # the same body as an ended session on any API call
+        if (
+            user is None
+            or user["status"] != "active"
+            or user["session_version"] != body.session_version
+        ):
+            raise _session_ended()  # the same body as an ended session on any API call
+        if body.session_id is not None:
+            row = get_session(conn, body.session_id)
+            if not session_is_open(row, user):
+                raise _session_ended()
+            touch_session(conn, body.session_id, _now())
     return SessionResponse(
         role=user["role"], display_name=user["display_name"], username=user["username"]
     )

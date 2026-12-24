@@ -19,22 +19,31 @@ from priorauth.storage.accounts import (
     audit_events,
     auth_tokens,
     count_active_admins,
+    create_session,
     create_user,
+    delete_sessions_before,
     delete_tokens,
     find_token_by_hash,
+    get_session,
     get_user,
     get_user_by_email,
     get_user_by_username,
     list_audit_events,
+    list_sessions,
     list_users,
     mark_token_used,
+    revoke_all_sessions,
+    revoke_session,
+    session_is_open,
+    touch_session,
     update_user,
+    user_sessions,
     users,
 )
 from priorauth.storage.db import Database, cases, metadata
 
 POSTGRES_URL_ENV = "PRIORAUTH_TEST_DATABASE_URL"
-ACCOUNT_TABLES = (audit_events, auth_tokens, users)  # delete order: tokens before users
+ACCOUNT_TABLES = (audit_events, auth_tokens, user_sessions, users)  # delete order: users last
 
 
 def _clear(db: Database) -> None:
@@ -485,3 +494,55 @@ def test_create_all_adds_account_tables_to_an_existing_sqlite_file(tmp_path):
             assert list_users(conn)[1] == 1
     finally:
         db.engine.dispose()
+
+
+# --- signed-in sessions (ACC-19) --------------------------------------------------------
+
+
+def test_session_rows_open_list_touch_and_revoke(db):
+    t0 = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
+    with db.engine.begin() as conn:
+        u = _user(conn, status="active")
+        other = _user(conn, "viewer1", role="viewer", status="active")
+        first = create_session(conn, user_id=u["id"], session_version=1, ip="10.0.0.1", now=t0)
+        second = create_session(
+            conn, user_id=u["id"], session_version=1, now=t0 + timedelta(hours=1)
+        )
+        theirs = create_session(conn, user_id=other["id"], session_version=1, now=t0)
+        assert first.startswith("ses_") and len(first) == 36
+        assert [s["id"] for s in list_sessions(conn, u["id"])] == [second, first]
+        row = get_session(conn, first)
+        assert row["created_at"] == t0 and row["created_at"].tzinfo is not None
+        assert session_is_open(row, u)
+        assert not session_is_open(get_session(conn, theirs), u)  # another user's row
+        assert not session_is_open(row, {**u, "session_version": 2})  # after a bump
+
+        touch_session(conn, first, t0 + timedelta(minutes=5))
+        assert get_session(conn, first)["last_seen_at"] == t0 + timedelta(minutes=5)
+
+        assert not revoke_session(conn, u["id"], theirs)  # never another user's row
+        assert get_session(conn, theirs)["revoked_at"] is None
+        assert revoke_session(conn, u["id"], first)
+        assert not revoke_session(conn, u["id"], first)  # already ended
+        assert not session_is_open(get_session(conn, first), u)
+
+        assert revoke_all_sessions(conn, u["id"]) == 1  # only the open one left
+        assert get_session(conn, theirs)["revoked_at"] is None
+
+
+def test_get_session_ignores_malformed_ids(db):
+    with db.engine.connect() as conn:
+        assert get_session(conn, "") is None
+        assert get_session(conn, "x" * 300) is None
+        assert get_session(conn, "ses_" + "0" * 32) is None
+
+
+def test_delete_sessions_before_removes_only_old_rows(db):
+    now = datetime(2026, 12, 23, tzinfo=UTC)
+    with db.engine.begin() as conn:
+        u = _user(conn, status="active")
+        old = create_session(conn, user_id=u["id"], session_version=1, now=now - timedelta(days=31))
+        new = create_session(conn, user_id=u["id"], session_version=1, now=now - timedelta(days=1))
+        assert delete_sessions_before(conn, now - timedelta(days=30)) == 1
+        assert get_session(conn, old) is None and get_session(conn, new) is not None
+        assert conn.execute(select(user_sessions.c.id)).scalars().all() == [new]

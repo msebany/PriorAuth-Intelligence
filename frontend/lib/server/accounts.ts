@@ -15,6 +15,8 @@ export type BackendUser = {
   displayName: string
   role: string
   sessionVersion: number
+  /** The backend's user_sessions row for this sign-in (ACC-19); absent from an older API. */
+  sessionId?: string
 }
 
 export type SessionCheck =
@@ -31,13 +33,17 @@ export class BackendSignInError extends Error {
 }
 
 const TIMEOUT_MS = 10_000
-function post(config: BackendConfig, path: string, body: unknown, ip?: string) {
+const MAX_USER_AGENT = 200
+function post(config: BackendConfig, path: string, body: unknown, ip?: string, userAgent?: string) {
   const headers: Record<string, string> = {
     "content-type": "application/json",
     accept: "application/json",
     "X-API-Key": config.apiKey,
   }
   if (ip) headers["X-Client-IP"] = ip
+  // The browser's user agent, for the session list on My account (ACC-19); fetch's own
+  // User-Agent would name Node.
+  if (userAgent) headers["X-Client-User-Agent"] = userAgent.slice(0, MAX_USER_AGENT)
   // A Vercel preview API sits behind Vercel Authentication: without this header every
   // sign-in call would get Vercel's own 401 page instead of FastAPI (backend.ts).
   if (config.bypass) headers["x-vercel-protection-bypass"] = config.bypass
@@ -71,13 +77,14 @@ export async function backendLogin(
   username: string,
   password: string,
   ip: string,
-  env: NodeJS.ProcessEnv = process.env
+  env: NodeJS.ProcessEnv = process.env,
+  userAgent?: string
 ): Promise<BackendUser | null> {
   const config = backendConfig(env)
   if (!config) throw new BackendSignInError(503)
   let response: Response
   try {
-    response = await post(config, "/internal/auth/login", { username, password }, ip)
+    response = await post(config, "/internal/auth/login", { username, password }, ip, userAgent)
   } catch {
     throw new BackendSignInError(502)
   }
@@ -94,30 +101,34 @@ export async function backendLogin(
   ) {
     throw new BackendSignInError(502)
   }
-  return {
+  const user: BackendUser = {
     id: body.id,
     username: body.username,
     displayName: body.display_name,
     role: body.role,
     sessionVersion: body.session_version,
   }
+  if (typeof body.session_id === "string" && body.session_id) user.sessionId = body.session_id
+  return user
 }
 
 /** Is this session still valid? "unavailable" when the backend cannot answer: the caller
- * keeps the session and asks again next time (every API call is checked by FastAPI anyway). */
+ * keeps the session and asks again next time (every API call is checked by FastAPI anyway).
+ * With a session id (ACC-19) the backend also refuses a signed-out device and records it as
+ * seen. */
 export async function checkSession(
   userId: string,
   sessionVersion: number,
-  env: NodeJS.ProcessEnv = process.env
+  env: NodeJS.ProcessEnv = process.env,
+  sessionId?: string
 ): Promise<SessionCheck> {
   const config = backendConfig(env)
   if (!config) return { kind: "unavailable" }
   let response: Response
   try {
-    response = await post(config, "/internal/auth/session", {
-      user_id: userId,
-      session_version: sessionVersion,
-    })
+    const body: Record<string, unknown> = { user_id: userId, session_version: sessionVersion }
+    if (sessionId) body.session_id = sessionId
+    response = await post(config, "/internal/auth/session", body)
   } catch {
     return { kind: "unavailable" }
   }

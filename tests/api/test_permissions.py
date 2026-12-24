@@ -68,6 +68,8 @@ ROUTE_PERMISSIONS = {
     ("POST", "/me/profile"): "account:self",
     ("POST", "/me/password"): "account:self",
     ("POST", "/me/sign-out-everywhere"): "account:self",
+    ("GET", "/me/sessions"): "account:self",
+    ("POST", "/me/sessions/{session_id}/revoke"): "account:self",
 }
 PUBLIC = {("GET", "/health")}  # plus /internal/auth/* (sign-in, ACC-05): no require()
 

@@ -27,6 +27,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from priorauth.api.deps import (
     CLIENT_IP_HEADER,
     REVIEWER_HEADER,
+    SESSION_ID_HEADER,
     SESSION_VERSION_HEADER,
     USER_ID_HEADER,
     Runtime,
@@ -122,6 +123,7 @@ def create_app(settings: Settings | None = None, runtime: Runtime | None = None)
             REVIEWER_HEADER,
             USER_ID_HEADER,
             SESSION_VERSION_HEADER,
+            SESSION_ID_HEADER,
             CLIENT_IP_HEADER,
         ],
     )

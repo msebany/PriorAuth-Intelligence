@@ -37,7 +37,7 @@ def db():
     return d
 
 
-def test_creates_the_eleven_tables(db):
+def test_creates_the_twelve_tables(db):
     assert set(metadata.tables) == {
         "cases",
         "documents",
@@ -51,6 +51,7 @@ def test_creates_the_eleven_tables(db):
         "users",
         "auth_tokens",
         "audit_events",
+        "user_sessions",
     }
 
 

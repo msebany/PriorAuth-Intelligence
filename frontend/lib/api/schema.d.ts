@@ -653,6 +653,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My signed-in sessions, newest first */
+        get: operations["get_sessions_me_sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/sessions/{session_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign out one of my sessions */
+        post: operations["revoke_my_session_me_sessions__session_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/sign-out-everywhere": {
         parameters: {
             query?: never;
@@ -1331,6 +1365,11 @@ export interface components {
             id: string;
             /** Role */
             role: string;
+            /**
+             * Session Id
+             * @description The new user_sessions row (the token's sid)
+             */
+            session_id: string;
             /** Session Version */
             session_version: number;
             /** Username */
@@ -1615,6 +1654,8 @@ export interface components {
         };
         /** SessionRequest */
         SessionRequest: {
+            /** Session Id */
+            session_id?: string | null;
             /** Session Version */
             session_version: number;
             /** User Id */
@@ -1673,6 +1714,52 @@ export interface components {
              * @description Vercel Blob URL from the client upload
              */
             url: string;
+        };
+        /**
+         * UserSession
+         * @description One of my signed-in sessions (ACC-19, guide ch. 10). Never the token or cookie.
+         */
+        UserSession: {
+            /**
+             * Created At
+             * Format: date-time
+             * @description When this session signed in
+             */
+            created_at: string;
+            /**
+             * Current
+             * @description The session making this request
+             */
+            current: boolean;
+            /**
+             * Id
+             * @description The session id (the token's sid)
+             */
+            id: string;
+            /** Ip */
+            ip: string | null;
+            /**
+             * Last Seen At
+             * Format: date-time
+             * @description Last re-check (about every 5 minutes in use)
+             */
+            last_seen_at: string;
+            /**
+             * Status
+             * @description ended: signed out (here, everywhere, password change or an admin); expired: not seen for SESSION_IDLE_HOURS
+             * @enum {string}
+             */
+            status: "active" | "expired" | "ended";
+            /**
+             * User Agent
+             * @description The browser's user agent, cut to 200 characters
+             */
+            user_agent: string | null;
+        };
+        /** UserSessionList */
+        UserSessionList: {
+            /** Items */
+            items: components["schemas"]["UserSession"][];
         };
         /** ValidationError */
         ValidationError: {
@@ -3444,6 +3531,104 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_sessions_me_sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSessionList"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revoke_my_session_me_sessions__session_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description session_not_found (not mine, or unknown) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
             /** @description Too Many Requests */
             429: {

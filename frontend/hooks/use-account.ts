@@ -9,10 +9,12 @@ import {
   type Me,
   type PasswordChangeRequest,
   type ProfileRequest,
+  type UserSession,
 } from "@/lib/api/client"
 
 /**
- * My account's data (Reviewer Accounts Guide ch. 10): GET /me and the three POST /me/* calls,
+ * My account's data (Reviewer Accounts Guide ch. 10): GET /me, the POST /me/* calls and the
+ * session list (GET /me/sessions, POST /me/sessions/{id}/revoke, ACC-19),
  * through the /api proxy like hooks/use-admin.ts. FastAPI acts only on the signed-in person
  * (account:self); nothing here sends a user id. Passwords travel in the mutation body only and
  * are never put in the query cache.
@@ -20,6 +22,7 @@ import {
 
 export const accountKeys = {
   me: ["me"] as const,
+  sessions: ["me", "sessions"] as const,
 }
 
 /** GET /me: the signed-in person's own account. */
@@ -54,5 +57,28 @@ export function useSignOutEverywhere() {
     mutationFn: async () => {
       unwrap(await api.POST("/me/sign-out-everywhere"))
     },
+  })
+}
+
+/** GET /me/sessions: my sign-ins, newest first; `current` marks this device. */
+export function useMySessions() {
+  return useQuery<UserSession[], ApiError>({
+    queryKey: accountKeys.sessions,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/me/sessions", { signal })).items,
+  })
+}
+
+/** POST /me/sessions/{id}/revoke: sign out one of my devices (at its next request). */
+export function useRevokeSession() {
+  const client = useQueryClient()
+  return useMutation<void, ApiError, string>({
+    mutationFn: async (sessionId) => {
+      unwrap(
+        await api.POST("/me/sessions/{session_id}/revoke", {
+          params: { path: { session_id: sessionId } },
+        })
+      )
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: accountKeys.sessions }),
   })
 }

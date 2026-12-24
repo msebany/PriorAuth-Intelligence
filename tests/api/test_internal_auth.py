@@ -8,6 +8,7 @@ record or audit row.
 from __future__ import annotations
 
 import logging
+import re
 from datetime import timedelta
 
 import bcrypt
@@ -87,7 +88,9 @@ def test_success_returns_the_user_and_resets_the_counters(api):
         update_user(conn, user["id"], failed_attempts=3)
     r = login(api, "carla.r", PASSWORD)  # any letter case
     assert r.status_code == 200, r.text
-    assert r.json() == {
+    body = r.json()
+    assert re.fullmatch(r"ses_[0-9a-f]{32}", body.pop("session_id"))
+    assert body == {
         "id": user["id"],
         "username": "Carla.R",
         "display_name": "Name of Carla.R",

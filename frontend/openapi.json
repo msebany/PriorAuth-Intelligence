@@ -1696,6 +1696,11 @@
             "title": "Role",
             "type": "string"
           },
+          "session_id": {
+            "description": "The new user_sessions row (the token's sid)",
+            "title": "Session Id",
+            "type": "string"
+          },
           "session_version": {
             "title": "Session Version",
             "type": "integer"
@@ -1710,7 +1715,8 @@
           "username",
           "display_name",
           "role",
-          "session_version"
+          "session_version",
+          "session_id"
         ],
         "title": "LoginResponse",
         "type": "object"
@@ -2346,6 +2352,18 @@
       },
       "SessionRequest": {
         "properties": {
+          "session_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
           "session_version": {
             "minimum": 1.0,
             "title": "Session Version",
@@ -2485,6 +2503,93 @@
           "name"
         ],
         "title": "UploadedFile",
+        "type": "object"
+      },
+      "UserSession": {
+        "description": "One of my signed-in sessions (ACC-19, guide ch. 10). Never the token or cookie.",
+        "properties": {
+          "created_at": {
+            "description": "When this session signed in",
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current": {
+            "description": "The session making this request",
+            "title": "Current",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "The session id (the token's sid)",
+            "title": "Id",
+            "type": "string"
+          },
+          "ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ip"
+          },
+          "last_seen_at": {
+            "description": "Last re-check (about every 5 minutes in use)",
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "status": {
+            "description": "ended: signed out (here, everywhere, password change or an admin); expired: not seen for SESSION_IDLE_HOURS",
+            "enum": [
+              "active",
+              "expired",
+              "ended"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "user_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The browser's user agent, cut to 200 characters",
+            "title": "User Agent"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "last_seen_at",
+          "ip",
+          "user_agent",
+          "status",
+          "current"
+        ],
+        "title": "UserSession",
+        "type": "object"
+      },
+      "UserSessionList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UserSession"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "UserSessionList",
         "type": "object"
       },
       "ValidationError": {
@@ -4887,6 +4992,93 @@
           }
         ],
         "summary": "Update Profile",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/sessions": {
+      "get": {
+        "operationId": "get_sessions_me_sessions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSessionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "My signed-in sessions, newest first",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/sessions/{session_id}/revoke": {
+      "post": {
+        "operationId": "revoke_my_session_me_sessions__session_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "session_not_found (not mine, or unknown)"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Sign out one of my sessions",
         "tags": [
           "me"
         ]

@@ -52,6 +52,32 @@ describe("authorizeCredentials", () => {
     expect(JSON.parse(init.body as string).username).toBe("reviewer1")
   })
 
+  it("passes the browser's user agent on and returns the session id (ACC-19)", async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({
+        id: "u_1",
+        username: "reviewer1",
+        display_name: "Rae Viewer",
+        role: "viewer",
+        session_version: 4,
+        session_id: "ses_abc",
+      })
+    )
+    const browser = new Request("http://localhost:3000/api/auth/callback/credentials", {
+      method: "POST",
+      headers: { "user-agent": "Mozilla/5.0 (iPhone) Safari/604.1" },
+    })
+    const user = await authorizeCredentials(
+      { username: "reviewer1", password: "pw" },
+      browser,
+      BACKEND
+    )
+    expect(user?.sessionId).toBe("ses_abc")
+    expect(new Headers(fetchMock.mock.calls[0]![1].headers).get("x-client-user-agent")).toBe(
+      "Mozilla/5.0 (iPhone) Safari/604.1"
+    )
+  })
+
   it("returns null on the backend's 401, so the form shows today's message", async () => {
     fetchMock.mockResolvedValue(
       Response.json({ error: { code: "invalid_credentials", message: "x" } }, { status: 401 })

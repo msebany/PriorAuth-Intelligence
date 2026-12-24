@@ -146,6 +146,45 @@ describe("nextToken with AUTH_SOURCE=backend", () => {
   })
 })
 
+describe("nextToken with a session id (ACC-19)", () => {
+  it("stores the backend's session id at sign-in as sid", async () => {
+    const { promise } = run({
+      token: {},
+      user: {
+        id: "u_1",
+        name: "admin",
+        displayName: "Ada Admin",
+        role: "admin",
+        sessionVersion: 7,
+        sessionId: "ses_abc",
+      },
+    })
+    expect(await promise).toMatchObject({ sub: "u_1", sv: 7, sid: "ses_abc" })
+  })
+
+  it("never keeps an old sid when the new sign-in has none", async () => {
+    const { promise } = run({
+      token: { sid: "ses_old" },
+      user: { id: "u_1", name: "admin", displayName: "A", role: "admin", sessionVersion: 1 },
+    })
+    expect((await promise)?.sid).toBeUndefined()
+  })
+
+  it("sends the sid with every re-check, and a signed-out device ends", async () => {
+    const { promise, check } = run({
+      token: { ...SIGNED_IN, sid: "ses_abc", checkedAt: NOW - 300 },
+      result: { kind: "revoked" },
+    })
+    expect(await promise).toBeNull()
+    expect(check).toHaveBeenCalledWith("u_123", 3, "ses_abc")
+  })
+
+  it("exposes the sid to the server-side session (for the proxy's X-Session-Id)", () => {
+    expect(sessionUser({ ...SIGNED_IN, sid: "ses_abc" })).toMatchObject({ sessionId: "ses_abc" })
+    expect(sessionUser(SIGNED_IN).sessionId).toBeUndefined()
+  })
+})
+
 describe("nextToken after the demo sign-in was removed (ACC-17)", () => {
   it("ends a demo-era token even when AUTH_SOURCE=demo is still set", async () => {
     const token: JWT = { sub: "reviewer1", name: "reviewer1" }

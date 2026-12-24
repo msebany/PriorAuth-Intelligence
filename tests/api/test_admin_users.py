@@ -32,6 +32,7 @@ from priorauth.storage.accounts import (
     get_user,
     list_audit_events,
     update_user,
+    user_sessions,
     users,
     utcnow,
 )
@@ -688,7 +689,7 @@ def pg_db():
 
     def clear():
         with db.engine.begin() as conn:
-            for table in (audit_events, auth_tokens, users):
+            for table in (audit_events, auth_tokens, user_sessions, users):
                 conn.execute(table.delete())
 
     clear()

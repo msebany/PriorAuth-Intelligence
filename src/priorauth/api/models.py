@@ -397,6 +397,25 @@ class PasswordChangeRequest(BaseModel):
     new_password: str = Field(min_length=1, max_length=4 * PASSWORD_MAX_LENGTH)
 
 
+class UserSession(BaseModel):
+    """One of my signed-in sessions (ACC-19, guide ch. 10). Never the token or cookie."""
+
+    id: str = Field(description="The session id (the token's sid)")
+    created_at: datetime = Field(description="When this session signed in")
+    last_seen_at: datetime = Field(description="Last re-check (about every 5 minutes in use)")
+    ip: str | None
+    user_agent: str | None = Field(description="The browser's user agent, cut to 200 characters")
+    status: Literal["active", "expired", "ended"] = Field(
+        description="ended: signed out (here, everywhere, password change or an admin); "
+        "expired: not seen for SESSION_IDLE_HOURS"
+    )
+    current: bool = Field(description="The session making this request")
+
+
+class UserSessionList(BaseModel):
+    items: list[UserSession]
+
+
 def document_infos(rows: list[dict], documents: list[CaseDocument]) -> list[DocumentInfo]:
     """DB rows joined with intake's view of each file (type, pages), never its text."""
     by_file = {d.file: d for d in documents}

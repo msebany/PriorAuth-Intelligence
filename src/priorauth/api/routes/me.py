@@ -10,7 +10,11 @@
   and a locked account is refused even with the right one, so a stolen session cannot be used
   to guess the password. Success raises session_version: every session ends, this one too, and
   the person signs in again (simpler and safer than updating the current token).
-- Sign out everywhere: session_version + 1.
+- Sign out everywhere: session_version + 1 (and every session row marked ended).
+- Sessions (ACC-19, SHOULD): GET /me/sessions lists my sign-ins, newest first, marking the one
+  making the request; POST /me/sessions/{sid}/revoke ends one of MINE (another user's or an
+  unknown sid: 404 session_not_found, the same answer, so ids cannot be probed). That device
+  is refused at its next API call (current_user checks X-Session-Id) and at its next re-check.
 - A caller without an account id (never since ACC-17 removed the demo sign-in): 409
   account_unavailable, kept as a guard.
 - POST routes are rate limited per person (limits.ME). Nothing here logs a password.
@@ -19,6 +23,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime, timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
@@ -30,11 +35,26 @@ from priorauth.api import limits
 from priorauth.api.deps import CurrentUser, _session_ended, accounts_db, require, settings_dep
 from priorauth.api.errors import ApiError
 from priorauth.api.limits import limiter
-from priorauth.api.models import Me, PasswordChangeRequest, ProfileRequest
+from priorauth.api.models import (
+    Me,
+    PasswordChangeRequest,
+    ProfileRequest,
+    UserSession,
+    UserSessionList,
+)
 from priorauth.api.routes import internal_auth
 from priorauth.api.routes.internal_auth import WEAK_PASSWORD, wrong_password
 from priorauth.config import Settings
-from priorauth.storage.accounts import audit_events, get_user, update_user, users
+from priorauth.storage.accounts import (
+    audit_events,
+    get_user,
+    list_sessions,
+    revoke_all_sessions,
+    revoke_session,
+    session_is_open,
+    update_user,
+    users,
+)
 from priorauth.storage.db import Database
 
 router = APIRouter(prefix="/me", tags=["me"])
@@ -196,5 +216,69 @@ def sign_out_everywhere(request: Request, user: Self) -> Response:
             .where(users.c.id == row["id"])
             .values(session_version=users.c.session_version + 1, updated_at=internal_auth._now())
         )
+        revoke_all_sessions(conn, row["id"], internal_auth._now())
         _audit(conn, row, "auth.session_revoked", request, reason="self")
+    return Response(status_code=204)
+
+
+# --- sessions (ACC-19) ----------------------------------------------------------------------
+
+# Match the frontend's Auth.js limits: the cookie lives 8 h after its last use, and a session
+# ends 12 h after sign-in whatever the activity (AUTH_MAX_SESSION_HOURS default).
+SESSION_IDLE_HOURS = 8
+SESSION_MAX_HOURS = 12
+
+
+def _session_status(session: dict, user: dict, now: datetime) -> str:
+    if not session_is_open(session, user):
+        return "ended"
+    if session["last_seen_at"] < now - timedelta(hours=SESSION_IDLE_HOURS) or session[
+        "created_at"
+    ] < now - timedelta(hours=SESSION_MAX_HOURS):
+        return "expired"
+    return "active"
+
+
+@router.get(
+    "/sessions",
+    response_model=UserSessionList,
+    summary="My signed-in sessions, newest first",
+    responses=ERRORS,
+)
+def get_sessions(request: Request, user: Self) -> UserSessionList:
+    now = internal_auth._now()
+    with _db(request).engine.connect() as conn:
+        row = _row(conn, user.id)
+        sessions = list_sessions(conn, row["id"])
+    return UserSessionList(
+        items=[
+            UserSession(
+                id=s["id"],
+                created_at=s["created_at"],
+                last_seen_at=s["last_seen_at"],
+                ip=s["ip"],
+                user_agent=s["user_agent"],
+                status=_session_status(s, row, now),
+                current=s["id"] == user.session_id,
+            )
+            for s in sessions
+        ]
+    )
+
+
+@router.post(
+    "/sessions/{session_id}/revoke",
+    status_code=204,
+    summary="Sign out one of my sessions",
+    responses={**ERRORS, 404: {"description": "session_not_found (not mine, or unknown)"}},
+)
+@limiter.limit(limits.ME)
+def revoke_my_session(request: Request, session_id: str, user: Self) -> Response:
+    with _db(request).engine.begin() as conn:
+        row = _row(conn, user.id)
+        mine = {s["id"]: s for s in list_sessions(conn, row["id"])}
+        if session_id not in mine:
+            raise ApiError(404, "session_not_found", "No such session on your account.")
+        if revoke_session(conn, row["id"], session_id, internal_auth._now()):
+            _audit(conn, row, "auth.session_revoked", request, reason="one")
     return Response(status_code=204)

@@ -39,6 +39,7 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/[...path]">
         reviewer,
         userId: session?.user?.id,
         sessionVersion: session?.user?.sessionVersion,
+        sessionId: session?.user?.sessionId,
         clientIp: clientIp(request.headers),
       }),
       body: hasBody ? request.body : undefined,

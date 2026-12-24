@@ -5,7 +5,8 @@ import { takeOwnAddress } from "./client-address"
 
 /**
  * My account (ACC-13, guide ch. 10): reached from the user menu; Profile, Password and Sessions
- * with GET /api/me mocked in the browser; the Sign out everywhere dialog. Runs axe in light and
+ * with GET /api/me and GET /api/me/sessions (ACC-19) mocked in the browser; the Sign out
+ * everywhere dialog. Runs axe in light and
  * dark mode at 1280 and 768 px. The real endpoints are covered by tests/api/test_me.py and the
  * account e2e job (ACC-15).
  *
@@ -59,6 +60,27 @@ async function shot(page: Page, name: string) {
   })
 }
 
+const SESSIONS = [
+  {
+    id: "ses_this",
+    created_at: "2026-12-17T09:12:00Z",
+    last_seen_at: "2026-12-17T09:40:00Z",
+    ip: "198.51.100.4",
+    user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36",
+    status: "active",
+    current: true,
+  },
+  {
+    id: "ses_phone",
+    created_at: "2026-12-15T18:30:00Z",
+    last_seen_at: "2026-12-15T19:02:00Z",
+    ip: "203.0.113.9",
+    user_agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Version/18.1 Safari/604.1",
+    status: "active",
+    current: false,
+  },
+]
+
 async function signIn(page: Page) {
   await takeOwnAddress(page)
   await page.goto("/login")
@@ -77,6 +99,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         page,
       }) => {
         await page.route("**/api/me", (r) => r.fulfill({ json: ME }))
+        await page.route("**/api/me/sessions", (r) => r.fulfill({ json: { items: SESSIONS } }))
         await page.route("**/api/cases**", (r) =>
           r.fulfill({ json: { items: [], total: 0, offset: 0, limit: 25 } })
         )
@@ -89,6 +112,9 @@ for (const colorScheme of ["light", "dark"] as const) {
         await expect(page.getByRole("heading", { name: "My account", level: 1 })).toBeVisible()
         await expect(page.getByLabel("Display name")).toHaveValue("A. Reviewer")
         await expect(page.getByText("from 198.51.100.4")).toBeVisible()
+        const sessions = page.getByRole("list", { name: "Your sessions" })
+        await expect(sessions.getByRole("listitem")).toHaveCount(2)
+        await expect(sessions.getByText("This device")).toBeVisible()
         expect(await seriousViolations(page)).toEqual([])
         await shot(page, "account")
 

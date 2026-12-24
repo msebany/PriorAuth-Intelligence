@@ -74,6 +74,8 @@ export type AuditEventList = Schemas["AuditEventList"]
 export type Me = Schemas["Me"]
 export type ProfileRequest = Schemas["ProfileRequest"]
 export type PasswordChangeRequest = Schemas["PasswordChangeRequest"]
+export type UserSession = Schemas["UserSession"]
+export type UserSessionList = Schemas["UserSessionList"]
 
 /** Every backend (and proxy) error is {"error": {"code", "message"}} (api/errors.py). */
 export class ApiError extends Error {

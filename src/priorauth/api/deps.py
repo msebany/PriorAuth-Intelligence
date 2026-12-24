@@ -33,13 +33,14 @@ from priorauth.config import Settings, get_settings
 from priorauth.service.cases import work_dir
 from priorauth.service.uploads import BlobUrlFetcher, Fetcher
 from priorauth.storage import Storage, get_storage, open_database
-from priorauth.storage.accounts import get_user
+from priorauth.storage.accounts import get_session, get_user, session_is_open
 from priorauth.storage.db import Database
 
 API_KEY_HEADER = "X-API-Key"
 REVIEWER_HEADER = "X-Reviewer"
 USER_ID_HEADER = "X-User-Id"
 SESSION_VERSION_HEADER = "X-Session-Version"
+SESSION_ID_HEADER = "X-Session-Id"  # the token's sid (ACC-19); absent on pre-ACC-19 tokens
 CLIENT_IP_HEADER = "X-Client-IP"
 MAX_REVIEWER_LEN = 255
 
@@ -73,6 +74,7 @@ class CurrentUser:
     username: str
     display_name: str
     role: str
+    session_id: str | None = None
 
 
 _accounts_db_lock = threading.Lock()
@@ -101,7 +103,11 @@ def current_user(request: Request) -> CurrentUser:
     X-User-Id and X-Session-Version must name an active user whose session version is
     unchanged (else 401 session_revoked), and X-Reviewer must be that user's username (else
     422). The role comes from the database, never from a header. There is no other way in:
-    the X-Reviewer-only demo mode was removed in ACC-17."""
+    the X-Reviewer-only demo mode was removed in ACC-17.
+
+    X-Session-Id (ACC-19), when sent, must name an open session of this user (theirs, not
+    revoked, current session version): signing out one device ends it at its next API call
+    (decision D8). A token from before ACC-19 sends none and is checked by version alone."""
     reviewer = (request.headers.get(REVIEWER_HEADER) or "").strip()
     user_id = (request.headers.get(USER_ID_HEADER) or "").strip()
     version = (request.headers.get(SESSION_VERSION_HEADER) or "").strip()
@@ -110,9 +116,13 @@ def current_user(request: Request) -> CurrentUser:
     db = accounts_db(request)
     if db is None:
         raise ApiError(503, "database_not_configured", "DATABASE_URL is not set.")
+    session_id = (request.headers.get(SESSION_ID_HEADER) or "").strip() or None
     with db.engine.connect() as conn:
         row = get_user(conn, user_id)
+        session = get_session(conn, session_id) if session_id else None
     if row is None or row["status"] != "active" or row["session_version"] != int(version):
+        raise _session_ended()
+    if session_id is not None and not session_is_open(session, row):
         raise _session_ended()
     if reviewer != row["username"]:
         raise ApiError(
@@ -121,7 +131,11 @@ def current_user(request: Request) -> CurrentUser:
             f"The {REVIEWER_HEADER} header must be the signed-in user's username.",
         )
     return CurrentUser(
-        id=row["id"], username=row["username"], display_name=row["display_name"], role=row["role"]
+        id=row["id"],
+        username=row["username"],
+        display_name=row["display_name"],
+        role=row["role"],
+        session_id=session_id,
     )
 
 

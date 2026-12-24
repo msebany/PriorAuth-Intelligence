@@ -73,7 +73,7 @@ The browser never calls the backend. Everything goes through the Next.js server:
 - `lib/api/client.ts`: openapi-fetch client typed from `schema.d.ts`, base URL `/api`.
 - `app/api/[...path]/route.ts`: GET/POST proxy to `BACKEND_URL`. Needs a session (401 JSON
   otherwise), adds `X-API-Key`, `X-Reviewer` (the login name), `X-Client-IP` (first
-  `x-forwarded-for` value), `X-User-Id` and `X-Session-Version`;
+  `x-forwarded-for` value), `X-User-Id`, `X-Session-Version` and `X-Session-Id` (ACC-19);
   drops any such headers sent by the browser (the role is never sent: FastAPI reads it from the
   database); refuses `auth`, `uploads` and `internal` paths; and streams the response back
   unbuffered (Server-Sent Events for runs).
@@ -228,7 +228,14 @@ recorded."
 "My account" in the user menu opens `/account` (`components/features/AccountView.tsx`, data in
 `hooks/use-account.ts`): Profile (display name; username, role and email shown, changed only by
 an admin), Password (current password plus the shared `NewPasswordFields`) and Sessions (last
-sign-in time and address, Sign out everywhere behind a confirm dialog). A password change or
+sign-in time and address, Sign out everywhere behind a confirm dialog, and the session list).
+The session list (`components/features/SessionList.tsx`, ACC-19) shows every sign-in from
+`GET /me/sessions`, newest first: the device named from its user agent (`lib/sessions.ts`), when
+and from where it signed in, when it was last active, and Active / Expired / Signed out. Another
+active device has a Sign out button (confirm dialog, `POST /me/sessions/{id}/revoke`): FastAPI
+refuses that device at its next API call (`X-Session-Id`) and at its next re-check. Sign-in sends
+the browser's user agent to the backend as `X-Client-User-Agent`; the token's `sid` claim holds
+the session id, sent by the proxy as `X-Session-Id`. A password change or
 Sign out everywhere ends this session too: `endSessionAction` opens `/login?reason=ended`.
 Saving the name calls `refreshSessionAction` (Auth.js `update()`), which re-checks the session
 with the backend at once, so the menu shows the new name without waiting for the 5-minute

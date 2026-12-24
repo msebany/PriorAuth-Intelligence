@@ -122,6 +122,8 @@ def test_docs_and_openapi_list_every_endpoint(api):
         ("post", "/me/profile"),
         ("post", "/me/password"),
         ("post", "/me/sign-out-everywhere"),
+        ("get", "/me/sessions"),
+        ("post", "/me/sessions/{session_id}/revoke"),
         ("post", "/internal/auth/login"),
         ("post", "/internal/auth/session"),
         ("post", "/internal/auth/invite/check"),

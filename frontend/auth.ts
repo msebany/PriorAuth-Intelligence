@@ -42,7 +42,8 @@ export const authConfig = {
         user: signedInUser(user),
         now: nowSeconds(),
         settings: sessionSettings(),
-        check: checkSession,
+        check: (userId, sessionVersion, sessionId) =>
+          checkSession(userId, sessionVersion, process.env, sessionId),
         force: trigger === "update",
       }),
     session: ({ session, token }) => {

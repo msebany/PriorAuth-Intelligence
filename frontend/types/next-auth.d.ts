@@ -7,6 +7,7 @@ declare module "next-auth" {
     displayName?: string
     role?: string
     sessionVersion?: number
+    sessionId?: string
   }
 
   interface Session {
@@ -15,6 +16,7 @@ declare module "next-auth" {
       displayName?: string
       role: string
       sessionVersion?: number
+      sessionId?: string
     } & DefaultSession["user"]
   }
 }
@@ -24,6 +26,7 @@ declare module "next-auth/jwt" {
     displayName?: string
     role?: string
     sv?: number
+    sid?: string
     checkedAt?: number
     authTime?: number
   }

@@ -183,6 +183,21 @@
   auth.password_changed and sends the "password changed" email in a BackgroundTask. POST
   /me/sign-out-everywhere -> 204, session_version + 1, auth.session_revoked {reason: "self"}.
   limits.ME (10/minute per person) on each POST. tests/api/test_me.py.
+- Signed-in sessions (ACC-19; guide ch. 10): user_sessions (storage/accounts.py: id "ses_" + 32
+  hex = the token's sid, user_id, session_version copied at sign-in, created_at, last_seen_at,
+  ip, user_agent cut to 200, revoked_at; never the JWT or cookie). A successful
+  /internal/auth/login opens a row in the same transaction (ip from X-Client-IP, user agent from
+  X-Client-User-Agent, the browser's, sent by the Next.js server), deletes rows last seen over 30
+  days ago and returns session_id. session_is_open = the user's, not revoked, and the user's
+  current session_version (a bump ends every older row untouched). current_user refuses an
+  X-Session-Id that is not open (401 session_revoked, at once); /internal/auth/session does the
+  same for its optional session_id and sets last_seen_at. Tokens from before ACC-19 send no sid:
+  version-only checks until they expire (12 h). GET /me/sessions -> UserSessionList (newest
+  first; status active | expired (idle 8 h or 12 h old) | ended; current = this sid); POST
+  /me/sessions/{session_id}/revoke -> 204 for one of MINE (idempotent; audit
+  auth.session_revoked {reason: "one"} only when it changed), 404 session_not_found for another
+  user's or an unknown id (same answer). Sign out everywhere also marks every row revoked.
+  tests/api/test_me_sessions.py.
 - The filesystem is read-only in production except /tmp. Caches go to Settings.cache_dir.
 - Checkpoints: agents.graph.make_checkpointer() picks the saver from Settings.checkpointer
   (PRIORAUTH_CHECKPOINTER): auto = sync PostgresSaver (psycopg pool) when DATABASE_URL is

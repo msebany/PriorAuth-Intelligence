@@ -5,8 +5,10 @@ import type { JWT } from "next-auth/jwt"
  * Pure logic with the clock and the backend check passed in, so it is tested without Auth.js.
  *
  * Token: sub = user id, name = username (sent as X-Reviewer), displayName, role (for menus
- * only; FastAPI reads the role from the database), sv = session version, checkedAt and
- * authTime (epoch seconds). No email, no hash. The cookie is encrypted with AUTH_SECRET.
+ * only; FastAPI reads the role from the database), sv = session version, sid = the backend's
+ * session row (ACC-19: sent as X-Session-Id and on every re-check, so one signed-out device
+ * ends), checkedAt and authTime (epoch seconds). No email, no hash. The cookie is encrypted
+ * with AUTH_SECRET.
  */
 
 export type SessionSettings = {
@@ -39,6 +41,7 @@ export type SignedInUser = {
   displayName: string
   role: string
   sessionVersion?: number
+  sessionId?: string
 }
 
 /** The Auth.js user given to the jwt callback at sign-in, as a SignedInUser (or null). */
@@ -50,6 +53,7 @@ export function signedInUser(
         displayName?: string
         role?: string
         sessionVersion?: number
+        sessionId?: string
       }
     | null
     | undefined
@@ -61,6 +65,7 @@ export function signedInUser(
     displayName: user.displayName ?? user.name,
     role: user.role ?? "reviewer",
     sessionVersion: user.sessionVersion,
+    sessionId: user.sessionId,
   }
 }
 
@@ -76,7 +81,7 @@ export type NextTokenArgs = {
   /** Epoch seconds. */
   now: number
   settings: SessionSettings
-  check: (userId: string, sessionVersion: number) => Promise<SessionCheckResult>
+  check: (userId: string, sessionVersion: number, sessionId?: string) => Promise<SessionCheckResult>
   /** Re-check now, inside the interval too: Auth.js's update() (My account after saving the
    * display name). Only the backend's answer goes into the token, never data from the client. */
   force?: boolean
@@ -106,6 +111,8 @@ export async function nextToken({
     }
     if (user.sessionVersion !== undefined) signedIn.sv = user.sessionVersion
     else delete signedIn.sv
+    if (user.sessionId) signedIn.sid = user.sessionId
+    else delete signedIn.sid
     return signedIn
   }
 
@@ -125,7 +132,9 @@ export async function nextToken({
     return token
   }
 
-  const result = await check(token.sub, token.sv)
+  // A token from before ACC-19 has no sid: checked by version alone until it expires.
+  const sid = typeof token.sid === "string" && token.sid ? token.sid : undefined
+  const result = sid ? await check(token.sub, token.sv, sid) : await check(token.sub, token.sv)
   if (result.kind === "revoked") return null
   // Backend down: keep the session and ask again on the next request. FastAPI still checks
   // the session version on every API call, so nothing is allowed that it would refuse.
@@ -149,5 +158,6 @@ export function sessionUser(token: JWT) {
     displayName: typeof token.displayName === "string" ? token.displayName : name,
     role: typeof token.role === "string" ? token.role : "reviewer",
     sessionVersion: typeof token.sv === "number" ? token.sv : undefined,
+    sessionId: typeof token.sid === "string" ? token.sid : undefined,
   }
 }

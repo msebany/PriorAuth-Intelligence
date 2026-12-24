@@ -91,6 +91,23 @@ describe("/api proxy", () => {
     expect(headers.get("x-forwarded-for")).toBeNull()
   })
 
+  it("sends the session id from the session (ACC-19) and never the browser's copy", async () => {
+    authMock.mockResolvedValue({
+      user: { name: "reviewer1", id: "u_123", sessionVersion: 4, sessionId: "ses_mine" },
+    })
+    await GET(req("/api/me", { headers: { "X-Session-Id": "ses_theirs" } }), ctx(["me"]))
+    const headers = new Headers(fetchMock.mock.calls[0]![1].headers)
+    expect(headers.get("x-session-id")).toBe("ses_mine")
+  })
+
+  it("sends no session id for a token from before ACC-19, and drops a browser copy", async () => {
+    authMock.mockResolvedValue({ user: { name: "reviewer1", id: "u_123", sessionVersion: 4 } })
+    await GET(req("/api/me", { headers: { "X-Session-Id": "ses_theirs" } }), ctx(["me"]))
+    const headers = new Headers(fetchMock.mock.calls[0]![1].headers)
+    expect(headers.get("x-session-version")).toBe("4")
+    expect(headers.get("x-session-id")).toBeNull()
+  })
+
   it("sends no user id or version for a demo session, and loopback without x-forwarded-for", async () => {
     authMock.mockResolvedValue({ user: { name: "reviewer1", id: "reviewer1", role: "reviewer" } })
     await GET(req("/api/cases", { headers: { "X-User-Id": "u_admin" } }), ctx(["cases"]))

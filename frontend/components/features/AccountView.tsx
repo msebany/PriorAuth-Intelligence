@@ -11,6 +11,7 @@ import { z } from "zod"
 import { endSessionAction, refreshSessionAction } from "@/app/(app)/actions"
 import { EmptyState } from "@/components/features/EmptyState"
 import { ErrorNotice, NewPasswordFields } from "@/components/features/NewPasswordFields"
+import { SessionList } from "@/components/features/SessionList"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -40,7 +41,8 @@ import { cn } from "@/lib/utils"
  * My account (Reviewer Accounts Guide ch. 10): every signed-in person changes their display
  * name and password and signs out of every device, without an admin. Username, role and email
  * are shown but not editable (an admin's decision). A password change or Sign out everywhere
- * ends this session too: the person goes to /login?reason=ended and signs in again.
+ * ends this session too: the person goes to /login?reason=ended and signs in again. The
+ * Sessions card lists every sign-in and can sign out one other device (ACC-19).
  */
 export function AccountView() {
   const query = useMe()
@@ -293,9 +295,10 @@ function Sessions({ me }: { me: Me }) {
           <p className="text-sm text-muted-foreground">from {me.last_login_ip}</p>
         ) : null}
       </div>
+      <SessionList />
       <p className="text-sm text-muted-foreground">
-        Not you, or still signed in on a shared or lost device? Sign out everywhere, then change
-        your password.
+        Not you, or still signed in on a shared or lost device? Sign it out above, or sign out
+        everywhere, then change your password.
       </p>
       <Dialog
         open={open}

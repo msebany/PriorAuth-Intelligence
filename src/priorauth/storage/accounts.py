@@ -167,6 +167,23 @@ audit_events = Table(
     Column("details", JSON, nullable=False),
 )
 
+# Signed-in sessions (ACC-19, guide ch. 10): one row per sign-in, so a person can see their
+# devices and end one. The id is the token's `sid` claim, random and never the JWT itself.
+# session_version is copied at sign-in: a later bump (sign out everywhere, password change,
+# disable, role change) ends the row too, without touching it.
+user_sessions = Table(
+    "user_sessions",
+    metadata,
+    Column("id", String(40), primary_key=True),  # "ses_" + 32 random hex
+    Column("user_id", String(32), ForeignKey("users.id"), nullable=False, index=True),
+    Column("session_version", Integer, nullable=False),
+    Column("created_at", UTCDateTime(), nullable=False),
+    Column("last_seen_at", UTCDateTime(), nullable=False),
+    Column("ip", String(45), nullable=True),
+    Column("user_agent", String(200), nullable=True),
+    Column("revoked_at", UTCDateTime(), nullable=True),
+)
+
 USER_SORT_COLUMNS = {
     "username": func.lower(users.c.username),
     "name": func.lower(users.c.display_name),
@@ -502,3 +519,106 @@ def list_audit_events(
     if limit is not None:
         query = query.limit(limit)
     return _rows(conn, query), int(total or 0)
+
+
+# --- signed-in sessions (ACC-19) --------------------------------------------------------
+
+SESSION_ID_RE = re.compile(r"ses_[0-9a-f]{32}")
+
+
+def new_session_id() -> str:
+    return "ses_" + secrets.token_hex(16)
+
+
+def create_session(
+    conn: Connection,
+    *,
+    user_id: str,
+    session_version: int,
+    ip: str | None = None,
+    user_agent: str | None = None,
+    now: datetime | None = None,
+) -> str:
+    """Insert a session row at sign-in and return its id (the token's sid claim)."""
+    now = now or utcnow()
+    session_id = new_session_id()
+    conn.execute(
+        insert(user_sessions).values(
+            id=session_id,
+            user_id=user_id,
+            session_version=session_version,
+            created_at=now,
+            last_seen_at=now,
+            ip=ip[:45] if ip else None,
+            user_agent=user_agent[:200] if user_agent else None,
+        )
+    )
+    return session_id
+
+
+def get_session(conn: Connection, session_id: str) -> dict[str, Any] | None:
+    if not SESSION_ID_RE.fullmatch(session_id or ""):
+        return None  # matches no row anyway; skips a query for junk input
+    return _one(conn, select(user_sessions).where(user_sessions.c.id == session_id))
+
+
+def touch_session(conn: Connection, session_id: str, now: datetime | None = None) -> None:
+    conn.execute(
+        update(user_sessions)
+        .where(user_sessions.c.id == session_id)
+        .values(last_seen_at=now or utcnow())
+    )
+
+
+def list_sessions(conn: Connection, user_id: str) -> list[dict[str, Any]]:
+    """One user's sessions, newest sign-in first."""
+    return _rows(
+        conn,
+        select(user_sessions)
+        .where(user_sessions.c.user_id == user_id)
+        .order_by(user_sessions.c.created_at.desc(), user_sessions.c.id),
+    )
+
+
+def revoke_session(
+    conn: Connection, user_id: str, session_id: str, now: datetime | None = None
+) -> bool:
+    """End one of this user's sessions. False when no unrevoked row with this id belongs
+    to the user (another user's sid is never touched)."""
+    result = conn.execute(
+        update(user_sessions)
+        .where(
+            user_sessions.c.id == session_id,
+            user_sessions.c.user_id == user_id,
+            user_sessions.c.revoked_at.is_(None),
+        )
+        .values(revoked_at=now or utcnow())
+    )
+    return result.rowcount == 1
+
+
+def revoke_all_sessions(conn: Connection, user_id: str, now: datetime | None = None) -> int:
+    """Mark every open session row of a user ended (sign out everywhere)."""
+    result = conn.execute(
+        update(user_sessions)
+        .where(user_sessions.c.user_id == user_id, user_sessions.c.revoked_at.is_(None))
+        .values(revoked_at=now or utcnow())
+    )
+    return int(result.rowcount or 0)
+
+
+def delete_sessions_before(conn: Connection, before: datetime) -> int:
+    """Clean up: delete session rows last seen before `before` (any user)."""
+    result = conn.execute(user_sessions.delete().where(user_sessions.c.last_seen_at < before))
+    return int(result.rowcount or 0)
+
+
+def session_is_open(row: dict[str, Any] | None, user: dict[str, Any]) -> bool:
+    """Is this session row usable for this (active) user: theirs, not revoked, and from
+    their current session version (a bump ends every older row without touching it)?"""
+    return (
+        row is not None
+        and row["user_id"] == user["id"]
+        and row["revoked_at"] is None
+        and row["session_version"] == user["session_version"]
+    )

@@ -21,7 +21,13 @@ export async function authorizeCredentials(
   if (!parsed.success) return null
   const { username, password } = parsed.data
 
-  const user = await backendLogin(username, password, clientIp(request?.headers), env)
+  const user = await backendLogin(
+    username,
+    password,
+    clientIp(request?.headers),
+    env,
+    request?.headers.get("user-agent") ?? undefined
+  )
   if (!user) return null
   return {
     id: user.id,
@@ -29,5 +35,6 @@ export async function authorizeCredentials(
     displayName: user.displayName,
     role: user.role,
     sessionVersion: user.sessionVersion,
+    sessionId: user.sessionId,
   }
 }

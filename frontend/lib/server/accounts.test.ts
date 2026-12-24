@@ -64,6 +64,20 @@ describe("backendLogin", () => {
     })
   })
 
+  it("returns the new session id and sends the browser's user agent (ACC-19)", async () => {
+    fetchMock.mockResolvedValue(Response.json({ ...USER, session_id: "ses_abc" }))
+    const agent = "Mozilla/5.0 " + "x".repeat(400)
+    const user = await backendLogin("reviewer1", "a long passphrase", "203.0.113.7", ENV, agent)
+    expect(user?.sessionId).toBe("ses_abc")
+    const headers = new Headers(fetchMock.mock.calls[0]![1].headers)
+    expect(headers.get("x-client-user-agent")).toBe(agent.slice(0, 200))
+  })
+
+  it("sends no user agent header when the browser sent none", async () => {
+    await backendLogin("reviewer1", "a long passphrase", "203.0.113.7", ENV)
+    expect(new Headers(fetchMock.mock.calls[0]![1].headers).get("x-client-user-agent")).toBeNull()
+  })
+
   it("returns null for the backend's one 401 (wrong password, locked, disabled, unknown)", async () => {
     fetchMock.mockResolvedValue(invalid())
     expect(await backendLogin("reviewer1", "wrong", "127.0.0.1", ENV)).toBeNull()
@@ -143,6 +157,18 @@ describe("checkSession", () => {
     expect(url).toBe("http://backend.test:8080/internal/auth/session")
     expect(new Headers(init.headers).get("x-api-key")).toBe(KEY)
     expect(JSON.parse(init.body as string)).toEqual({ user_id: "u_1", session_version: 2 })
+  })
+
+  it("sends the session id when there is one (ACC-19)", async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({ role: "viewer", display_name: "Rae", username: "reviewer1" })
+    )
+    await checkSession("u_1", 2, ENV, "ses_abc")
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body as string)).toEqual({
+      user_id: "u_1",
+      session_version: 2,
+      session_id: "ses_abc",
+    })
   })
 
   it("reports a 401 as revoked", async () => {

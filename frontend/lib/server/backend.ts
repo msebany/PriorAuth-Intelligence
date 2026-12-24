@@ -13,7 +13,7 @@ import { withRelatedProject } from "@vercel/related-projects"
  */
 
 /** Request headers the browser may pass on. Everything else (cookies, X-API-Key, X-Reviewer,
- * X-User-Id, X-Session-Version, X-Client-IP, X-Role, forwarded-for...) is dropped: the proxy
+ * X-User-Id, X-Session-Version, X-Session-Id, X-Client-IP, X-Role, forwarded-for...) is dropped: the proxy
  * sets the backend's headers itself. */
 const FORWARD_REQUEST_HEADERS = ["accept", "content-type"] as const
 
@@ -83,6 +83,8 @@ export type Identity = {
   reviewer: string
   userId?: string
   sessionVersion?: number
+  /** The backend's session row (ACC-19); absent on a token from before it. */
+  sessionId?: string
   clientIp: string
 }
 
@@ -111,6 +113,7 @@ export function upstreamHeaders(
   if (identity.userId && identity.sessionVersion !== undefined) {
     headers.set("X-User-Id", identity.userId)
     headers.set("X-Session-Version", String(identity.sessionVersion))
+    if (identity.sessionId) headers.set("X-Session-Id", identity.sessionId)
   }
   headers.set("X-Client-IP", identity.clientIp)
   if (config.bypass) headers.set("x-vercel-protection-bypass", config.bypass)
